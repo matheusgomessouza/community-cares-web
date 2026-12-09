@@ -128,8 +128,11 @@ Shared components are in `src/components/Site`.
   2 px offset.
 - Touch targets are at least 40 px high on mobile. The language switcher is the
   exception at 28 px, which passes the 24 px minimum of WCAG 2.5.8.
-- The mobile menu is a modal dialog. Opening moves the focus into the menu.
-  Escape closes the menu and returns the focus to the menu button.
+- The open mobile menu covers the page. Everything outside the header is
+  `inert`, so the keyboard reaches only the header and the menu. Opening moves
+  the focus into the menu. Escape closes the menu and returns the focus to the
+  menu button.
+- Escape on the account menu closes it and returns the focus to its button.
 - Links inside running text are underlined. Navigation menus and footer menus
   are not underlined. The design file cannot draw an underline, so follow this
   rule in code.

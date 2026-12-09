@@ -12,6 +12,26 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 import { SubmitLocationLink } from "./SubmitLocationLink";
 
+// The open mobile menu covers the page, but the page content stays in the tab
+// order. The menu keeps the header (logo, language switcher, close button)
+// active and makes every element outside the header inert.
+function outsideOf(header: HTMLElement | null): HTMLElement[] {
+  const outside: HTMLElement[] = [];
+  let node: HTMLElement | null = header;
+  while (node && node !== document.body) {
+    const current: HTMLElement = node;
+    const parent: HTMLElement | null = current.parentElement;
+    if (!parent) break;
+    Array.from(parent.children).forEach((sibling) => {
+      if (sibling !== current && sibling instanceof HTMLElement && !sibling.hasAttribute("inert")) {
+        outside.push(sibling);
+      }
+    });
+    node = parent;
+  }
+  return outside;
+}
+
 const NAV = [
   { key: "howItWorks", href: "/how-it-works" },
   { key: "about", href: "/about" },
@@ -51,6 +71,7 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
   const t = useTranslations("Header");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +79,9 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
     };
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -71,9 +94,11 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
+        aria-controls="account-menu"
         aria-label={t("accountMenu")}
         className="flex h-11 items-center gap-2 rounded-md px-1.5 font-sans text-small font-semibold text-fg hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
       >
@@ -86,7 +111,7 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
         />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-48 rounded-md border border-line bg-surface-raised py-1 shadow-[0_8px_24px_rgba(26,21,18,0.12)]">
+        <div id="account-menu" className="absolute right-0 mt-2 w-48 rounded-md border border-line bg-surface-raised py-1 shadow-[0_8px_24px_rgba(26,21,18,0.12)]">
           {user.provider && (
             <p className="px-4 py-2 font-sans text-caption text-fg-secondary">
               {user.provider}
@@ -111,6 +136,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { status, user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -123,6 +149,8 @@ export function SiteHeader() {
     const button = menuButtonRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const inertElements = outsideOf(headerRef.current);
+    inertElements.forEach((element) => element.setAttribute("inert", ""));
     panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
 
     const onKey = (event: KeyboardEvent) => {
@@ -131,6 +159,7 @@ export function SiteHeader() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
+      inertElements.forEach((element) => element.removeAttribute("inert"));
       document.removeEventListener("keydown", onKey);
       button?.focus();
     };
@@ -141,7 +170,7 @@ export function SiteHeader() {
     pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-line bg-surface-raised">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-line bg-surface-raised">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 lg:h-16 lg:gap-6 lg:px-6">
         <Link
           href="/"
@@ -204,9 +233,6 @@ export function SiteHeader() {
         <div
           id="mobile-menu"
           ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("menu")}
           className="fixed inset-x-0 bottom-0 top-14 z-40 flex flex-col overflow-y-auto bg-surface-raised lg:hidden"
         >
           <nav aria-label={t("mainNav")} className="flex-1 px-5 py-6">
