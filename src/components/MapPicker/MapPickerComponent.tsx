@@ -11,8 +11,7 @@ interface MapPickerComponentProps {
 
 const containerStyle = {
   width: "100%",
-  height: "400px",
-  borderRadius: "0.75rem",
+  height: "280px",
 };
 
 const defaultCenter = {
@@ -47,7 +46,7 @@ export function MapPickerComponent({
   const center = markerPosition || defaultCenter;
 
   return (
-    <div className="w-full mb-10">
+    <div className="w-full">
       <LoadScript
         googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""}
       >
@@ -65,9 +64,6 @@ export function MapPickerComponent({
           {markerPosition && <Marker position={markerPosition} />}
         </GoogleMap>
       </LoadScript>
-      <p className="text-gray text-sm mt-2 text-center">
-        Click on the map to set the location
-      </p>
     </div>
   );
 }

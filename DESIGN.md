@@ -172,6 +172,11 @@ Shared components are in `src/components/Site`.
   form has no field for opening hours, accessibility or a note. The "How it
   works" page leaves out the 3 design guidelines about these fields, and the
   review step names only the address and the contact.
+- The submit page keeps the fields of the API: 1 address field, not the
+  CEP, street, number, district, city and state fields of the design file.
+  The page also leaves out the "Copiar" coordinate action, the separate
+  review step of "Revisar e enviar" and the "5 minutes" estimate. An
+  administrator reviews a location, not a volunteer.
 
 ## Images
 

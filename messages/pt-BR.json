@@ -219,5 +219,73 @@
     "busy": "Autenticando…",
     "loading": "Carregando…",
     "legal": "Ao entrar, você aceita os termos de uso e a política de privacidade."
+  },
+  "Location": {
+    "metaTitle": "Enviar um local — Community Cares",
+    "metaDescription": "Envie um local que serve comida gratuita. Um administrador confere antes de publicar.",
+    "title": "Enviar um local",
+    "intro": "O local vai para análise antes de aparecer no app.",
+    "sections": {
+      "details": "Dados do local",
+      "address": "Endereço",
+      "contact": "Contato",
+      "map": "Localização no mapa"
+    },
+    "name": {
+      "label": "Nome do local",
+      "placeholder": "Ex.: Cozinha da Praça",
+      "hint": "Como as pessoas conhecem o lugar."
+    },
+    "type": {
+      "label": "Tipo de local",
+      "options": {
+        "community-kitchen": "Cozinha comunitária",
+        "solidarity-kitchen": "Cozinha solidária",
+        "shelter": "Abrigo",
+        "hospital": "Hospital"
+      }
+    },
+    "address": {
+      "label": "Endereço completo",
+      "placeholder": "Rua, número, bairro e cidade"
+    },
+    "phone": {
+      "label": "Telefone ou contato",
+      "placeholder": "Digite o telefone",
+      "hint": "Com DDD. Preferimos um número que atenda."
+    },
+    "map": {
+      "hint": "Toque no mapa para marcar a entrada do local.",
+      "latitude": "Lat",
+      "longitude": "Lng"
+    },
+    "photo": {
+      "title": "Foto do local",
+      "body": "Opcional. PNG, JPG ou WEBP até 10 MB. Mostre a fachada.",
+      "add": "Adicionar foto",
+      "formats": "PNG, JPG ou WEBP · 10 MB",
+      "previewAlt": "Prévia da foto do local",
+      "remove": "Remover foto"
+    },
+    "cancel": "Cancelar",
+    "submit": "Enviar local",
+    "sending": "Enviando…",
+    "next": {
+      "title": "O que acontece depois",
+      "steps": {
+        "sent": {
+          "title": "Enviado",
+          "body": "Você vê a confirmação na hora."
+        },
+        "review": {
+          "title": "Em análise",
+          "body": "Um administrador confere endereço e contato."
+        },
+        "published": {
+          "title": "Publicado",
+          "body": "O local aparece no app para todo mundo."
+        }
+      }
+    }
   }
 }

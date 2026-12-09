@@ -73,9 +73,16 @@ export interface GoogleAccessTokenProps {
 export const LocationInputSchema: ZodType<LocationInputProps> = z
   .object({
     name: z.string().min(1, { message: "Required field" }),
-    type: z.string().min(6, {
-      message: "Please select a establishment type",
-    }),
+    // A radio group with no choice gives null, not "", so the type error
+    // carries the same message as the empty value.
+    type: z
+      .string({
+        required_error: "Please select a establishment type",
+        invalid_type_error: "Please select a establishment type",
+      })
+      .min(6, {
+        message: "Please select a establishment type",
+      }),
     address: z.string().min(1, { message: "Required field" }),
     telephone: z.string().min(1, { message: "Required field" }),
     coords: z.object({
@@ -102,4 +109,7 @@ export interface InputTelephoneIntlProps {
   value: string;
   name: string;
   disabled?: boolean;
+  id?: string;
+  describedBy?: string;
+  placeholder?: string;
 }

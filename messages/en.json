@@ -219,5 +219,73 @@
     "busy": "Signing in…",
     "loading": "Loading…",
     "legal": "By signing in, you accept the terms of use and the privacy policy."
+  },
+  "Location": {
+    "metaTitle": "Submit a location — Community Cares",
+    "metaDescription": "Submit a place that serves free food. An administrator checks it before publishing.",
+    "title": "Submit a location",
+    "intro": "The location goes to review before it shows up in the app.",
+    "sections": {
+      "details": "Location details",
+      "address": "Address",
+      "contact": "Contact",
+      "map": "Location on the map"
+    },
+    "name": {
+      "label": "Location name",
+      "placeholder": "E.g., Square Kitchen",
+      "hint": "What people call the place."
+    },
+    "type": {
+      "label": "Location type",
+      "options": {
+        "community-kitchen": "Community kitchen",
+        "solidarity-kitchen": "Solidarity kitchen",
+        "shelter": "Shelter",
+        "hospital": "Hospital"
+      }
+    },
+    "address": {
+      "label": "Full address",
+      "placeholder": "Street, number, neighborhood and city"
+    },
+    "phone": {
+      "label": "Phone or contact",
+      "placeholder": "Enter phone number",
+      "hint": "With the area code. We prefer a number that answers."
+    },
+    "map": {
+      "hint": "Tap the map to mark the entrance of the location.",
+      "latitude": "Lat",
+      "longitude": "Lng"
+    },
+    "photo": {
+      "title": "Photo of the location",
+      "body": "Optional. PNG, JPG or WEBP up to 10 MB. Show the front of the building.",
+      "add": "Add a photo",
+      "formats": "PNG, JPG or WEBP · 10 MB",
+      "previewAlt": "Preview of the location photo",
+      "remove": "Remove the photo"
+    },
+    "cancel": "Cancel",
+    "submit": "Submit location",
+    "sending": "Sending…",
+    "next": {
+      "title": "What happens next",
+      "steps": {
+        "sent": {
+          "title": "Sent",
+          "body": "You see the confirmation at once."
+        },
+        "review": {
+          "title": "In review",
+          "body": "An administrator checks the address and contact."
+        },
+        "published": {
+          "title": "Published",
+          "body": "The location shows up in the app for everyone."
+        }
+      }
+    }
   }
 }

@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import React from 'react';
-import Location from './page';
+import { LocationPage as Location } from './LocationPage';
+import { renderWithIntl } from '@/test/intl';
+import { axe } from 'jest-axe';
 import api from '@/lib/api';
 import { storageService } from '@/services/StorageService';
 
@@ -58,6 +60,19 @@ vi.mock('@/components/InputTelephoneIntl/InputTelephoneIntlComponent', () => ({
   )),
 }));
 
+// The type is a radio group. getByDisplayValue finds the radio by its value.
+async function selectType(user: ReturnType<typeof userEvent.setup>, value: string) {
+  await user.click(screen.getByDisplayValue(value));
+}
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, locale, children, ...rest }: any) => (
+    <a href={locale ? `/${locale}${href}` : href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
 describe('Location Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -71,28 +86,40 @@ describe('Location Page', () => {
     it('should render the page with all form fields', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      expect(screen.getByText('Share a location')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('Establishment name')).toBeInTheDocument();
-      expect(screen.getByText('-- Please choose an option --')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('Establishment address')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Submit a location' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Location name')).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Location type' })).toBeInTheDocument();
+      expect(screen.getAllByRole('radio')).toHaveLength(4);
+      expect(screen.getByLabelText('Full address')).toBeInTheDocument();
       expect(screen.getByPlaceholderText('Enter phone number')).toBeInTheDocument();
       expect(screen.getByTestId('map-picker')).toBeInTheDocument();
     });
 
-    it('should render hero section', () => {
+    it('should render the side cards', () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      expect(screen.getByText('Building communities that care.')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'What happens next' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Before you send' })).toBeInTheDocument();
+    });
+
+    it('should render the Portuguese text', () => {
+      vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
+
+      renderWithIntl(<Location />);
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Enviar um local' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Cozinha comunitária' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /enviar local/i })).toBeInTheDocument();
     });
 
     it('should render toast container', () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       expect(screen.getByTestId('toast-container')).toBeInTheDocument();
     });
@@ -107,7 +134,7 @@ describe('Location Page', () => {
 
       vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       await waitFor(() => {
         expect(api.get).toHaveBeenCalledWith('/auth/me');
@@ -119,7 +146,7 @@ describe('Location Page', () => {
       
       vi.mocked(api.get).mockRejectedValue(new Error('Unauthorized'));
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       await waitFor(() => {
         expect(consoleErrorSpy).toHaveBeenCalled();
@@ -133,9 +160,9 @@ describe('Location Page', () => {
     it('should show validation error for empty name', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -147,9 +174,9 @@ describe('Location Page', () => {
     it('should show validation error for invalid type', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -160,14 +187,14 @@ describe('Location Page', () => {
     it('should accept valid establishment types', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      const user = userEvent.setup();
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      const typeSelect = screen.getByRole('combobox');
-      
-      // Select community kitchen
-      fireEvent.change(typeSelect, { target: { value: 'community-kitchen' } });
-      
-      expect(typeSelect).toHaveValue('community-kitchen');
+      const kitchen = screen.getByRole('radio', { name: 'Community kitchen' });
+      await user.click(kitchen);
+
+      expect(kitchen).toBeChecked();
+      expect(kitchen).toHaveAttribute('value', 'community-kitchen');
     });
   });
 
@@ -175,7 +202,7 @@ describe('Location Page', () => {
     it('should update coordinates when location is selected on map', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       const coordinateInputs = screen
         .getAllByRole('textbox')
@@ -204,15 +231,13 @@ describe('Location Page', () => {
       vi.mocked(api.post).mockResolvedValue({ status: 200 });
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       // Fill form
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Community Kitchen');
+      await user.type(screen.getByLabelText('Location name'), 'Community Kitchen');
+      await selectType(user, 'community-kitchen');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'community-kitchen');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '123 Main St');
+      await user.type(screen.getByLabelText('Full address'), '123 Main St');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
@@ -222,7 +247,7 @@ describe('Location Page', () => {
       await user.click(selectLocationButton);
 
       // Submit form
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -239,15 +264,13 @@ describe('Location Page', () => {
       const { toast } = await import('react-toastify');
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       // Fill all required fields
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Community Kitchen');
+      await user.type(screen.getByLabelText('Location name'), 'Community Kitchen');
+      await selectType(user, 'community-kitchen');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'community-kitchen');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '123 Main St, São Paulo');
+      await user.type(screen.getByLabelText('Full address'), '123 Main St, São Paulo');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
@@ -257,7 +280,7 @@ describe('Location Page', () => {
       await user.click(selectLocationButton);
 
       // Submit
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -287,15 +310,13 @@ describe('Location Page', () => {
       const { toast } = await import('react-toastify');
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       // Fill form
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Test Location');
+      await user.type(screen.getByLabelText('Location name'), 'Test Location');
+      await selectType(user, 'shelter');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'shelter');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '456 Oak Ave');
+      await user.type(screen.getByLabelText('Full address'), '456 Oak Ave');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511999999999');
@@ -305,7 +326,7 @@ describe('Location Page', () => {
       await user.click(selectLocationButton);
 
       // Submit
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -324,15 +345,13 @@ describe('Location Page', () => {
       const { formatPhoneNumber } = await import('react-phone-number-input');
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       // Fill form
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Hospital');
+      await user.type(screen.getByLabelText('Location name'), 'Hospital');
+      await selectType(user, 'hospital');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'hospital');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '789 Medical Center');
+      await user.type(screen.getByLabelText('Full address'), '789 Medical Center');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
@@ -342,7 +361,7 @@ describe('Location Page', () => {
       await user.click(selectLocationButton);
 
       // Submit
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -361,21 +380,19 @@ describe('Location Page', () => {
       );
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Hospital');
+      await user.type(screen.getByLabelText('Location name'), 'Hospital');
+      await selectType(user, 'hospital');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'hospital');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '789 Medical Center');
+      await user.type(screen.getByLabelText('Full address'), '789 Medical Center');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
 
       await user.click(screen.getByTestId('select-location'));
 
-      const submitButton = screen.getByRole('button', { name: /share/i });
+      const submitButton = screen.getByRole('button', { name: /submit location/i });
       await user.click(submitButton);
 
       await waitFor(() => {
@@ -397,20 +414,18 @@ describe('Location Page', () => {
       );
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Hospital');
+      await user.type(screen.getByLabelText('Location name'), 'Hospital');
+      await selectType(user, 'hospital');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'hospital');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '789 Medical Center');
+      await user.type(screen.getByLabelText('Full address'), '789 Medical Center');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
 
       await user.click(screen.getByTestId('select-location'));
-      await user.click(screen.getByRole('button', { name: /share/i }));
+      await user.click(screen.getByRole('button', { name: /submit location/i }));
 
       await waitFor(() => {
         expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -433,20 +448,18 @@ describe('Location Page', () => {
       const { toast } = await import('react-toastify');
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Hospital');
+      await user.type(screen.getByLabelText('Location name'), 'Hospital');
+      await selectType(user, 'hospital');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'hospital');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '789 Medical Center');
+      await user.type(screen.getByLabelText('Full address'), '789 Medical Center');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
 
       await user.click(screen.getByTestId('select-location'));
-      await user.click(screen.getByRole('button', { name: /share/i }));
+      await user.click(screen.getByRole('button', { name: /submit location/i }));
 
       await waitFor(() => {
         expect(toast.success).toHaveBeenCalledWith(
@@ -463,7 +476,7 @@ describe('Location Page', () => {
       );
 
       const user = userEvent.setup();
-      const { container } = render(<Location />);
+      const { container } = renderWithIntl(<Location />, { locale: 'en' });
 
       const file = new File(['image'], 'photo.webp', { type: 'image/webp' });
       const imageInput = container.querySelector(
@@ -471,18 +484,16 @@ describe('Location Page', () => {
       ) as HTMLInputElement;
       fireEvent.change(imageInput, { target: { files: [file] } });
 
-      await user.type(screen.getByPlaceholderText('Establishment name'), 'Hospital');
+      await user.type(screen.getByLabelText('Location name'), 'Hospital');
+      await selectType(user, 'hospital');
       
-      const typeSelect = screen.getByRole('combobox');
-      await user.selectOptions(typeSelect, 'hospital');
-      
-      await user.type(screen.getByPlaceholderText('Establishment address'), '789 Medical Center');
+      await user.type(screen.getByLabelText('Full address'), '789 Medical Center');
       
       const phoneInput = screen.getByPlaceholderText('Enter phone number');
       await user.type(phoneInput, '+5511987654321');
 
       await user.click(screen.getByTestId('select-location'));
-      await user.click(screen.getByRole('button', { name: /share/i }));
+      await user.click(screen.getByRole('button', { name: /submit location/i }));
 
       await waitFor(() => {
         expect(api.post).toHaveBeenCalledTimes(1);
@@ -490,16 +501,16 @@ describe('Location Page', () => {
 
       await waitFor(() => {
         expect(
-          screen.getByPlaceholderText('Establishment name')
+          screen.getByLabelText('Location name')
         ).toHaveValue('');
       });
       expect(
-        screen.getByPlaceholderText('Establishment address')
+        screen.getByLabelText('Full address')
       ).toHaveValue('');
       expect(phoneInput).toHaveValue('');
 
       // A second click stops at the empty form, so it sends no request.
-      await user.click(screen.getByRole('button', { name: /share/i }));
+      await user.click(screen.getByRole('button', { name: /submit location/i }));
 
       expect(api.post).toHaveBeenCalledTimes(1);
       expect(storageService.uploadImage).toHaveBeenCalledTimes(1);
@@ -512,7 +523,7 @@ describe('Location Page', () => {
       vi.mocked(api.post).mockResolvedValue({ status: 200 });
 
       const user = userEvent.setup();
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       const types = [
         'community-kitchen',
@@ -524,12 +535,10 @@ describe('Location Page', () => {
       for (const type of types) {
         vi.clearAllMocks();
         
-        await user.type(screen.getByPlaceholderText('Establishment name'), 'Test');
+        await user.type(screen.getByLabelText('Location name'), 'Test');
+        await selectType(user, type);
         
-        const typeSelect = screen.getByRole('combobox');
-        await user.selectOptions(typeSelect, type);
-        
-        await user.type(screen.getByPlaceholderText('Establishment address'), 'Address');
+        await user.type(screen.getByLabelText('Full address'), 'Address');
         
         const phoneInput = screen.getByPlaceholderText('Enter phone number');
         await user.clear(phoneInput);
@@ -538,7 +547,7 @@ describe('Location Page', () => {
         const selectLocationButton = screen.getByTestId('select-location');
         await user.click(selectLocationButton);
 
-        const submitButton = screen.getByRole('button', { name: /share/i });
+        const submitButton = screen.getByRole('button', { name: /submit location/i });
         await user.click(submitButton);
 
         await waitFor(() => {
@@ -549,10 +558,10 @@ describe('Location Page', () => {
         });
 
         // Reset form for next iteration
-        const nameInput = screen.getByPlaceholderText('Establishment name');
+        const nameInput = screen.getByLabelText('Location name');
         await user.clear(nameInput);
         
-        const addressInput = screen.getByPlaceholderText('Establishment address');
+        const addressInput = screen.getByLabelText('Full address');
         await user.clear(addressInput);
       }
     });
@@ -562,7 +571,7 @@ describe('Location Page', () => {
     it('accepts a WEBP image and shows the preview', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
       const { toast } = await import('react-toastify');
-      const { container } = render(<Location />);
+      const { container } = renderWithIntl(<Location />, { locale: 'en' });
 
       const file = new File(['image'], 'photo.webp', { type: 'image/webp' });
       const input = container.querySelector(
@@ -572,7 +581,7 @@ describe('Location Page', () => {
       fireEvent.change(input, { target: { files: [file] } });
 
       await waitFor(() => {
-        expect(screen.getByAltText('Preview')).toBeInTheDocument();
+        expect(screen.getByAltText('Preview of the location photo')).toBeInTheDocument();
       });
       expect(toast.error).not.toHaveBeenCalled();
     });
@@ -580,7 +589,7 @@ describe('Location Page', () => {
     it('rejects a GIF with a clear message', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
       const { toast } = await import('react-toastify');
-      const { container } = render(<Location />);
+      const { container } = renderWithIntl(<Location />, { locale: 'en' });
 
       const file = new File(['image'], 'photo.gif', { type: 'image/gif' });
       const input = container.querySelector(
@@ -606,7 +615,7 @@ describe('Location Page', () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
       const user = userEvent.setup();
-      const { container } = render(<Location />);
+      const { container } = renderWithIntl(<Location />, { locale: 'en' });
 
       const input = container.querySelector(
         '#image-upload'
@@ -614,12 +623,12 @@ describe('Location Page', () => {
       fireEvent.change(input, { target: { files: [webpFile] } });
 
       await user.type(
-        screen.getByPlaceholderText('Establishment name'),
+        screen.getByLabelText('Location name'),
         'Community Kitchen'
       );
-      await user.selectOptions(screen.getByRole('combobox'), 'community-kitchen');
+      await selectType(user, 'community-kitchen');
       await user.type(
-        screen.getByPlaceholderText('Establishment address'),
+        screen.getByLabelText('Full address'),
         '123 Main St'
       );
       await user.type(screen.getByPlaceholderText('Enter phone number'), '+5511987654321');
@@ -628,7 +637,7 @@ describe('Location Page', () => {
       return { user };
     }
 
-    const shareButton = () => screen.getByRole('button', { name: /share/i });
+    const shareButton = () => screen.getByRole('button', { name: /submit location/i });
 
     it('uploads the image and sends its URL to the API', async () => {
       vi.mocked(api.post).mockResolvedValue({ status: 200 });
@@ -698,28 +707,45 @@ describe('Location Page', () => {
   });
 
   describe('Accessibility', () => {
+    it('has no axe violations', async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
+
+      const { container } = renderWithIntl(<Location />);
+
+      expect((await axe(container)).violations).toEqual([]);
+    });
+
     it('should have proper ARIA labels and semantic HTML', () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
       // Check that labels exist
-      expect(screen.getByText('Name')).toBeInTheDocument();
-      expect(screen.getByText('Type')).toBeInTheDocument();
-      expect(screen.getByText('Address')).toBeInTheDocument();
-      expect(screen.getByText('Telephone')).toBeInTheDocument();
+      expect(screen.getByLabelText('Location name')).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Location type' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Full address')).toBeInTheDocument();
+      expect(screen.getByText('Phone or contact')).toBeInTheDocument();
+      expect(screen.getByLabelText('Lat')).toHaveAttribute('readonly');
+      expect(screen.getByLabelText('Lng')).toHaveAttribute('readonly');
     });
 
     it('should have proper heading hierarchy', () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
-      render(<Location />);
+      renderWithIntl(<Location />, { locale: 'en' });
 
-      const h1 = screen.getByRole('heading', { level: 1 });
-      expect(h1).toHaveTextContent('Building communities that care.');
-
-      const h2 = screen.getByRole('heading', { level: 2 });
-      expect(h2).toHaveTextContent('Share a location');
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(
+        screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+      ).toEqual([
+        'Location details',
+        'Address',
+        'Contact',
+        'Location on the map',
+        'Photo of the location',
+        'What happens next',
+        'Before you send',
+      ]);
     });
   });
 });
