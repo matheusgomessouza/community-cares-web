@@ -162,6 +162,11 @@ Shared components are in `src/components/Site`.
   solidarity kitchen, shelter and hospital.
 - Show a testimonial only after a person gave it and an administrator
   approved it.
+- A guideline or a step tells the visitor to send only what the location form
+  accepts: name, type, address, telephone, the pin and 1 optional photo. The
+  form has no field for opening hours, accessibility or a note. The "How it
+  works" page leaves out the 3 design guidelines about these fields, and the
+  review step names only the address and the contact.
 
 ## Images
 

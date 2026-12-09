@@ -104,5 +104,45 @@
       "body": "Send the details. An administrator checks them before publishing.",
       "button": "Submit a location"
     }
+  },
+  "HowItWorks": {
+    "metaTitle": "How it works — Community Cares",
+    "metaDescription": "Four steps between a volunteer and a meal on someone's table: find the place, send the details, an administrator check and the listing in the app.",
+    "title": "How it works",
+    "intro": "Four steps between a volunteer and a meal on someone's table. Simple to send, safe to publish.",
+    "stepsTitle": "The four steps",
+    "steps": {
+      "find": {
+        "title": "Someone finds a food spot",
+        "body": "A kitchen, a shelter, a hospital. Places that already exist in the neighborhood."
+      },
+      "send": {
+        "title": "They send the details",
+        "body": "Name, type, address, contact and the pin on the map. A photo if they want."
+      },
+      "review": {
+        "title": "An administrator checks it",
+        "body": "Address and contact. If something does not match, the location stays off the map."
+      },
+      "publish": {
+        "title": "The location shows up in the app",
+        "body": "With an icon, address and contact. Seeing the locations is free."
+      }
+    },
+    "guidelines": {
+      "title": "Before you send",
+      "items": {
+        "contact": "Check the address and the phone number.",
+        "pin": "Put the pin on the exact spot of the location.",
+        "permission": "Ask permission before you take photos of people.",
+        "privateHomes": "Do not submit private homes.",
+        "photos": "Avoid dark or blurry photos."
+      }
+    },
+    "cta": {
+      "title": "Know a place that serves food?",
+      "body": "Send the details. An administrator checks them before publishing.",
+      "button": "Submit a location"
+    }
   }
 }

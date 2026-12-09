@@ -16,7 +16,7 @@ test.describe('Navigation', () => {
 
     await nav.getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/how-it-works/);
-    await expect(page.locator('h1#main-heading')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Como funciona' })).toBeVisible();
 
     await nav.getByRole('link', { name: 'Depoimentos' }).click();
     await expect(page).toHaveURL(/\/testimonials/);
@@ -88,7 +88,7 @@ test.describe('Navigation', () => {
     await expect(page.locator('h1#hero-heading')).toContainText(/about/i);
 
     await page.goto('/how-it-works');
-    await expect(page.locator('h1#main-heading')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Como funciona' })).toBeVisible();
 
     await page.goto('/testimonials');
     await expect(page.locator('h1#testimonials-hero-heading')).toBeVisible();

@@ -104,5 +104,45 @@
       "body": "Envie os dados. Um administrador confere antes de publicar.",
       "button": "Enviar um local"
     }
+  },
+  "HowItWorks": {
+    "metaTitle": "Como funciona — Community Cares",
+    "metaDescription": "Quatro passos entre um voluntário e uma refeição na mesa de alguém: encontrar o local, enviar os dados, a conferência de um administrador e a publicação no app.",
+    "title": "Como funciona",
+    "intro": "Quatro passos entre um voluntário e uma refeição na mesa de alguém. Simples de enviar, seguro para publicar.",
+    "stepsTitle": "Os quatro passos",
+    "steps": {
+      "find": {
+        "title": "Alguém encontra um ponto de comida",
+        "body": "Uma cozinha, um abrigo, um hospital. Lugares que já existem no bairro."
+      },
+      "send": {
+        "title": "A pessoa envia os dados",
+        "body": "Nome, tipo, endereço, contato e o pino no mapa. Foto se quiser."
+      },
+      "review": {
+        "title": "Um administrador confere",
+        "body": "Endereço e contato. Se algo não conferir, o local não entra no mapa."
+      },
+      "publish": {
+        "title": "O local aparece no app",
+        "body": "Com ícone, endereço e contato. Ver os locais é gratuito."
+      }
+    },
+    "guidelines": {
+      "title": "Antes de enviar",
+      "items": {
+        "contact": "Confira o endereço e o telefone.",
+        "pin": "Coloque o pino no ponto exato do local.",
+        "permission": "Peça permissão antes de tirar fotos de pessoas.",
+        "privateHomes": "Não envie residências particulares.",
+        "photos": "Evite fotos escuras ou tremidas."
+      }
+    },
+    "cta": {
+      "title": "Conhece um lugar que serve comida?",
+      "body": "Envie os dados. Um administrador confere antes de publicar.",
+      "button": "Enviar um local"
+    }
   }
 }
