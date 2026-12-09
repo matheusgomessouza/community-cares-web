@@ -48,7 +48,7 @@ test.describe('Navigation', () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
 
-    const mobileMenu = page.getByRole('dialog', { name: 'Menu' });
+    const mobileMenu = page.locator('#mobile-menu');
     await expect(mobileMenu).not.toBeVisible();
 
     await page.getByRole('button', { name: 'Abrir menu' }).click();
@@ -64,9 +64,9 @@ test.describe('Navigation', () => {
     await page.goto('/');
 
     await page.getByRole('button', { name: 'Abrir menu' }).click();
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expect(page.locator('#mobile-menu')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Menu' })).not.toBeVisible();
+    await expect(page.locator('#mobile-menu')).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeFocused();
   });
 
@@ -79,7 +79,20 @@ test.describe('Navigation', () => {
 
     await menuButton.click();
     await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-controls', 'mobile-menu');
+    await expect(page.locator('main')).toHaveAttribute('inert', '');
+  });
+
+  test('should close the mobile menu when the window reaches the desktop width', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/');
+
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+    await expect(page.locator('main')).toHaveAttribute('inert', '');
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+    await expect(page.locator('footer')).not.toHaveAttribute('inert');
   });
 
   test('should handle direct URL access', async ({ page }) => {

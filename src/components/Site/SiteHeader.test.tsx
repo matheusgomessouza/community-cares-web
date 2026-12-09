@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { SiteHeader } from "./SiteHeader";
 import { AuthProvider } from "./AuthProvider";
@@ -69,6 +69,43 @@ describe("SiteHeader", () => {
     await waitFor(() => expect(main).not.toHaveAttribute("inert"));
     expect(footer).not.toHaveAttribute("inert");
     expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveFocus();
+  });
+
+  describe("when the window reaches the desktop width", () => {
+    let desktop = false;
+    const listeners = new Set<() => void>();
+
+    beforeEach(() => {
+      desktop = false;
+      listeners.clear();
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        media: query,
+        get matches() {
+          return desktop;
+        },
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("closes the mobile menu and removes inert from the page", async () => {
+      renderPage();
+      const main = screen.getByRole("main");
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      await waitFor(() => expect(main).toHaveAttribute("inert"));
+
+      desktop = true;
+      act(() => listeners.forEach((listener) => listener()));
+
+      await waitFor(() => expect(main).not.toHaveAttribute("inert"));
+      expect(screen.getByRole("contentinfo")).not.toHaveAttribute("inert");
+      expect(document.getElementById("mobile-menu")).toBeNull();
+      expect(listeners.size).toBe(0);
+    });
   });
 
   it("returns the focus to the account button when Escape closes the account menu", async () => {

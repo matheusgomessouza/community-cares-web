@@ -144,6 +144,19 @@ export function SiteHeader() {
     setMenuOpen(false);
   }, [pathname]);
 
+  // From 1024 px the panel and the menu button are hidden, but menuOpen stays true.
+  // Without this close, the page stays inert and no visible control opens it again.
+  useEffect(() => {
+    if (!menuOpen || typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [menuOpen]);
+
   useEffect(() => {
     if (!menuOpen) return;
     const button = menuButtonRef.current;
