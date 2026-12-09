@@ -49,7 +49,7 @@ describe("InputTelephoneIntlComponent", () => {
     expect(input).toHaveAttribute("name", "phone");
     expect(input).toBeDisabled();
     expect(input).toHaveAttribute("placeholder", "Enter phone number");
-    expect(input.className).toContain("text-gray");
+    expect(input.className).toContain("border-line-strong");
   });
 
   it("calls onChange and onBlur handlers", () => {

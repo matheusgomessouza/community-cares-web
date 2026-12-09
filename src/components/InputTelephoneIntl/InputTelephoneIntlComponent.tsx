@@ -6,29 +6,30 @@ import * as interfaces from "../../interfaces";
 export const InputTelephoneIntlComponent = forwardRef<
   HTMLInputElement,
   interfaces.InputTelephoneIntlProps
->(({ onChange, onBlur, value, name, disabled }, ref) => {
+>((
+  { onChange, onBlur, value, name, disabled, id, describedBy, placeholder = "Enter phone number" },
+  ref,
+) => {
   return (
     <div className="phone-input-wrapper">
       <PhoneInput
-        className="text-gray border-solid border-gray border-2  rounded-lg px-2 h-10 mb-10"
+        className="flex h-12 w-full items-center gap-2 rounded-md border border-line-strong bg-surface-raised px-3 font-sans text-body text-fg focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-line-focus"
+        id={id}
+        aria-describedby={describedBy}
         onChange={onChange}
         onBlur={onBlur}
         value={value}
         name={name}
         disabled={disabled}
-        placeholder="Enter phone number"
+        placeholder={placeholder}
       />
       <style jsx>{`
-        .phone-input-wrapper :global(.PhoneInput) {
-          outline: none !important;
-        }
         .phone-input-wrapper :global(.PhoneInputInput) {
           outline: none !important;
           border: none !important;
         }
-        .phone-input-wrapper :global(.PhoneInput:focus-within) {
-          outline: 2px solid #f97316 !important;
-          outline-offset: 2px;
+        .phone-input-wrapper :global(.PhoneInputInput) {
+          background: transparent;
         }
       `}</style>
     </div>
