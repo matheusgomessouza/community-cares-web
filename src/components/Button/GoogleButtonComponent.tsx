@@ -3,12 +3,20 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IoLogoGoogle } from "react-icons/io5";
+import { Loader2 } from "lucide-react";
+import { buttonClasses } from "@/components/Site/buttonClasses";
 import { CodeResponse, useGoogleLogin } from "@react-oauth/google";
 import api from "@/lib/api";
 
 import * as interfaces from "@/interfaces/index";
 
-export function GoogleButtonComponent() {
+type ButtonLabels = { idle: string; busy: string };
+
+export function GoogleButtonComponent({
+  labels = { idle: "Google", busy: "Authenticating" },
+}: {
+  labels?: ButtonLabels;
+}) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [errorOnRequest, setErrorOnRequest] = useState<boolean>(false);
   const router = useRouter();
@@ -51,39 +59,26 @@ export function GoogleButtonComponent() {
   });
 
   return (
-    <div className="flex w-full min-w-0 flex-col items-center sm:flex-1">
+    <div className="flex w-full min-w-0 flex-col items-stretch gap-2">
       <button
-        className="rounded-xl gap-2 bg-darkOrange flex items-center justify-center p-4 w-full"
+        className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
         type="button"
         onClick={() => handleLogin()}
       >
         {isAuthenticating ? (
           <>
-            <p className="font-semibold text-white">Authenticating</p>
-            <svg
-              width="100"
-              height="100"
-              className="animate-spin h-5 w-5 mr-3 border-white rounded-full border-4 border-dotted"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="green"
-                strokeWidth="4"
-                fill="yellow"
-              />
-            </svg>
+            <Loader2 aria-hidden="true" size={20} className="animate-spin" />
+            {labels.busy}
           </>
         ) : (
           <>
-            <p className="font-semibold text-white">Google</p>
-            <IoLogoGoogle size={20} fill="white" />
+            <IoLogoGoogle aria-hidden="true" size={20} className="text-neutral-900" />
+            {labels.idle}
           </>
         )}
       </button>
       {errorOnRequest && (
-        <p className="text-red-600 font-bold mt-4 text-center text-sm">
+        <p role="alert" className="text-center font-sans text-small font-semibold text-status-danger">
           Error on the authentication request, please try again.
         </p>
       )}

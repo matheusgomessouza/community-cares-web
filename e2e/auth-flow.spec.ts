@@ -7,7 +7,7 @@ test.describe('Authentication Flow', () => {
       // Seletores corrigidos para bater com o componente real
       await expect(page.locator('button:has-text("Google")')).toBeVisible();
       await expect(page.locator('button:has-text("GitHub")')).toBeVisible();
-      await expect(page.locator('text=Welcome Back')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });
 
     test('should have accessible login buttons', async ({ page }) => {
@@ -63,7 +63,7 @@ test.describe('Authentication Flow', () => {
       );
       await expect(error).toBeVisible();
 
-      const card = page.locator('section');
+      const card = page.getByRole('region', { name: /Entrar ou criar conta|Sign in or create an account/ });
       const github = page.getByRole('button', { name: 'GitHub' });
       const google = page.getByRole('button', { name: 'Google' });
 
