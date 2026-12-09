@@ -144,5 +144,33 @@
       "body": "Send the details. An administrator checks them before publishing.",
       "button": "Submit a location"
     }
+  },
+  "About": {
+    "metaTitle": "About — Community Cares",
+    "metaDescription": "Community Cares shows where to find free food: community kitchens, solidarity kitchens, shelters and hospitals. Administrators check each location before publishing.",
+    "title": "About",
+    "lead": "Community Cares shows where to find free food. Free for everyone.",
+    "sections": {
+      "what": {
+        "title": "What the app does",
+        "body": "It shows places that already serve food: community kitchens, solidarity kitchens, shelters and hospitals. Each location has an icon, an address and a contact."
+      },
+      "review": {
+        "title": "Who checks the locations",
+        "body": "Volunteers submit them, and Community Cares administrators check the address and contact before publishing. Nothing goes live without a review."
+      }
+    },
+    "values": {
+      "label": "Our values",
+      "items": {
+        "care": "Care, never pity",
+        "volunteers": "Locations sent by volunteers",
+        "free": "Free, no ads"
+      }
+    },
+    "cta": {
+      "title": "Want to help?",
+      "link": "See how to submit a location"
+    }
   }
 }

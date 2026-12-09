@@ -144,5 +144,33 @@
       "body": "Envie os dados. Um administrador confere antes de publicar.",
       "button": "Enviar um local"
     }
+  },
+  "About": {
+    "metaTitle": "Sobre — Community Cares",
+    "metaDescription": "O Community Cares mostra onde encontrar comida gratuita: cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais. Administradores conferem cada local antes de publicar.",
+    "title": "Sobre",
+    "lead": "O Community Cares mostra onde encontrar comida gratuita. Sem custo para ninguém.",
+    "sections": {
+      "what": {
+        "title": "O que o app faz",
+        "body": "Mostra locais que já servem comida: cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais. Cada local tem ícone, endereço e contato."
+      },
+      "review": {
+        "title": "Quem valida os locais",
+        "body": "Voluntários cadastram e administradores do Community Cares conferem endereço e contato antes de publicar. Nada entra no ar sem revisão."
+      }
+    },
+    "values": {
+      "label": "Nossos valores",
+      "items": {
+        "care": "Acolhimento, nunca pena",
+        "volunteers": "Locais indicados por voluntários",
+        "free": "Gratuito, sem anúncios"
+      }
+    },
+    "cta": {
+      "title": "Quer ajudar?",
+      "link": "Veja como enviar um local"
+    }
   }
 }
