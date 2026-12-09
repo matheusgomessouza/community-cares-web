@@ -1,0 +1,57 @@
+import { describe, it, expect, vi } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { axe } from "jest-axe";
+
+import { SignInPage } from "./SignInPage";
+import { renderWithIntl } from "@/test/intl";
+
+vi.mock("@react-oauth/google", () => ({
+  GoogleOAuthProvider: ({ children }: any) => <>{children}</>,
+}));
+
+vi.mock("@/components/Button/GoogleButtonComponent", () => ({
+  GoogleButtonComponent: ({ labels }: any) => <button type="button">{labels.idle}</button>,
+}));
+
+vi.mock("@/components/Button/GitHubButtonComponent", () => ({
+  GitHubButtonComponent: ({ labels }: any) => <button type="button">{labels.idle}</button>,
+}));
+
+describe("SignInPage", () => {
+  it("shows one page heading and the sign-in card", () => {
+    renderWithIntl(<SignInPage />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Comunidade que acolhe." })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Entrar ou criar conta" })).toBeInTheDocument();
+  });
+
+  it("passes the translated labels to both provider buttons", () => {
+    renderWithIntl(<SignInPage />);
+    const card = screen.getByRole("region", { name: "Entrar ou criar conta" });
+    expect(within(card).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Continuar com Google",
+      "Continuar com GitHub",
+    ]);
+  });
+
+  it("lists the three reasons to sign in", () => {
+    renderWithIntl(<SignInPage />);
+    expect(within(screen.getByRole("list", { name: "Por que entrar" })).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("leaves out the claims that no source confirms", () => {
+    renderWithIntl(<SignInPage />);
+    expect(screen.queryByText(/Blumenau|5 minutos|horário|voluntários da cidade/i)).not.toBeInTheDocument();
+  });
+
+  it("renders the English text", () => {
+    renderWithIntl(<SignInPage />, { locale: "en" });
+    expect(screen.getByRole("heading", { level: 1, name: "A community that cares." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeInTheDocument();
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = renderWithIntl(<SignInPage />);
+    expect((await axe(container)).violations).toEqual([]);
+  });
+});

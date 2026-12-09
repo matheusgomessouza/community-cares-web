@@ -197,5 +197,27 @@
       },
       "submit": "Enviar depoimento"
     }
+  },
+  "SignIn": {
+    "metaTitle": "Entrar — Community Cares",
+    "metaDescription": "Entre com sua conta Google ou GitHub para enviar um local de comida gratuita.",
+    "eyebrow": "Entrar",
+    "title": "Comunidade que acolhe.",
+    "body": "Um app gratuito que mostra onde encontrar comida, com locais conferidos antes de publicar.",
+    "pointsLabel": "Por que entrar",
+    "points": {
+      "checked": "Locais conferidos por administradores",
+      "contact": "Endereço e contato antes de sair de casa",
+      "phone": "Envie um local pelo celular"
+    },
+    "card": {
+      "title": "Entrar ou criar conta",
+      "body": "Use sua conta Google ou GitHub. Não pedimos senha."
+    },
+    "google": "Continuar com Google",
+    "github": "Continuar com GitHub",
+    "busy": "Autenticando…",
+    "loading": "Carregando…",
+    "legal": "Ao entrar, você aceita os termos de uso e a política de privacidade."
   }
 }

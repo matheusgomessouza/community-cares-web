@@ -5,6 +5,8 @@ import api from "@/lib/api";
 import { useEffect, useCallback, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IoLogoGithub } from "react-icons/io";
+import { Loader2 } from "lucide-react";
+import { buttonClasses } from "@/components/Site/buttonClasses";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_SCOPES = "read:user user:email";
@@ -30,7 +32,13 @@ function generateRandomString(length = 64) {
   return base64UrlEncode(array).slice(0, length);
 }
 
-export function GitHubButtonComponent() {
+type ButtonLabels = { idle: string; busy: string };
+
+export function GitHubButtonComponent({
+  labels = { idle: "GitHub", busy: "Authenticating" },
+}: {
+  labels?: ButtonLabels;
+}) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [errorOnRequest, setErrorOnRequest] = useState<string | null>(null);
   const params = useSearchParams();
@@ -123,9 +131,9 @@ export function GitHubButtonComponent() {
   }, [authenticateWithGithub, params]);
 
   return (
-    <div className="flex w-full min-w-0 flex-col items-center sm:flex-1">
+    <div className="flex w-full min-w-0 flex-col items-stretch gap-2">
       <button
-        className="rounded-xl gap-2 bg-darkOrange flex items-center justify-center p-4 w-full"
+        className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
         type="button"
         disabled={isAuthenticating}
         onClick={async () => {
@@ -134,32 +142,19 @@ export function GitHubButtonComponent() {
       >
         {isAuthenticating ? (
           <>
-            <p className="font-semibold text-white">Authenticating</p>
-            <svg
-              width="100"
-              height="100"
-              className="animate-spin h-5 w-5 mr-3 border-white rounded-full border-4 border-dotted"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="green"
-                strokeWidth="4"
-                fill="yellow"
-              />
-            </svg>
+            <Loader2 aria-hidden="true" size={20} className="animate-spin" />
+            {labels.busy}
           </>
         ) : (
           <>
-            <p className="font-semibold text-white">GitHub</p>
-            <IoLogoGithub size={24} fill="white" />
+            <IoLogoGithub aria-hidden="true" size={20} className="text-neutral-900" />
+            {labels.idle}
           </>
         )}
       </button>
 
       {errorOnRequest && (
-        <p className="text-red-600 font-bold mt-4 text-center text-sm">
+        <p role="alert" className="text-center font-sans text-small font-semibold text-status-danger">
           {errorOnRequest}
         </p>
       )}

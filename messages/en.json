@@ -197,5 +197,27 @@
       },
       "submit": "Send testimonial"
     }
+  },
+  "SignIn": {
+    "metaTitle": "Sign in — Community Cares",
+    "metaDescription": "Sign in with your Google or GitHub account to submit a free food location.",
+    "eyebrow": "Sign in",
+    "title": "A community that cares.",
+    "body": "A free app that shows where to find food, with locations checked before they go live.",
+    "pointsLabel": "Why sign in",
+    "points": {
+      "checked": "Locations checked by administrators",
+      "contact": "Address and contact before you leave home",
+      "phone": "Submit a location from your phone"
+    },
+    "card": {
+      "title": "Sign in or create an account",
+      "body": "Use your Google or GitHub account. We do not ask for a password."
+    },
+    "google": "Continue with Google",
+    "github": "Continue with GitHub",
+    "busy": "Signing in…",
+    "loading": "Loading…",
+    "legal": "By signing in, you accept the terms of use and the privacy policy."
   }
 }
