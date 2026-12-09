@@ -15,6 +15,9 @@ export const InputTelephoneIntlComponent = forwardRef<
       <PhoneInput
         className="flex h-12 w-full items-center gap-2 rounded-md border border-line-strong bg-surface-raised px-3 font-sans text-body text-fg focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-line-focus"
         id={id}
+        // Without a default country, "(47) 99999-8888" reads as +47 (Norway)
+        // and the area code is lost. The site serves Brazil.
+        defaultCountry="BR"
         aria-describedby={describedBy}
         onChange={onChange}
         onBlur={onBlur}

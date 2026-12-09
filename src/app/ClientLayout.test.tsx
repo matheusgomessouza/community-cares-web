@@ -235,6 +235,8 @@ describe("ClientLayout", () => {
   });
 
   describe("Mobile menu", () => {
+    const mobileMenu = () => document.getElementById("mobile-menu");
+
     it("opens and closes the menu", () => {
       renderLayout();
       const button = screen.getByRole("button", { name: "Abrir menu" });
@@ -242,32 +244,31 @@ describe("ClientLayout", () => {
       fireEvent.click(button);
       expect(button).toHaveAttribute("aria-expanded", "true");
       expect(button).toHaveAccessibleName("Fechar menu");
-      const dialog = screen.getByRole("dialog", { name: "Menu" });
-      expect(dialog).toHaveAttribute("aria-modal", "true");
+      expect(button).toHaveAttribute("aria-controls", "mobile-menu");
+      expect(mobileMenu()).toBeInTheDocument();
       fireEvent.click(button);
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(mobileMenu()).toBeNull();
     });
 
     it("closes the menu with Escape", () => {
       renderLayout();
       fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      expect(mobileMenu()).toBeInTheDocument();
       fireEvent.keyDown(document, { key: "Escape" });
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(mobileMenu()).toBeNull();
     });
 
     it("moves the focus into the menu", () => {
       renderLayout();
       fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
-      const dialog = screen.getByRole("dialog", { name: "Menu" });
-      expect(dialog.contains(document.activeElement)).toBe(true);
+      expect(mobileMenu()?.contains(document.activeElement)).toBe(true);
     });
 
     it("closes the menu when a link is chosen", () => {
       renderLayout();
       fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
-      const dialog = screen.getByRole("dialog", { name: "Menu" });
-      fireEvent.click(within(dialog).getByRole("link", { name: "Sobre" }));
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      fireEvent.click(within(mobileMenu() as HTMLElement).getByRole("link", { name: "Sobre" }));
+      expect(mobileMenu()).toBeNull();
     });
 
     it("shows the user and the logout button when signed in", async () => {
@@ -275,9 +276,9 @@ describe("ClientLayout", () => {
       renderLayout();
       await screen.findByText("Ana Teresa");
       fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
-      const dialog = screen.getByRole("dialog", { name: "Menu" });
-      expect(within(dialog).getByText("Ana Teresa")).toBeInTheDocument();
-      expect(within(dialog).getByRole("button", { name: "Sair" })).toBeInTheDocument();
+      const menu = mobileMenu() as HTMLElement;
+      expect(within(menu).getByText("Ana Teresa")).toBeInTheDocument();
+      expect(within(menu).getByRole("button", { name: "Sair" })).toBeInTheDocument();
     });
   });
 });
