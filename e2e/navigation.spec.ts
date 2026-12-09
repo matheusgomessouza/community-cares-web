@@ -20,7 +20,7 @@ test.describe('Navigation', () => {
 
     await nav.getByRole('link', { name: 'Depoimentos' }).click();
     await expect(page).toHaveURL(/\/testimonials/);
-    await expect(page.locator('h1#testimonials-hero-heading')).toContainText(/Stories/i);
+    await expect(page.getByRole('heading', { level: 1, name: 'Depoimentos' })).toBeVisible();
 
     await page.getByRole('banner').getByRole('link', home).click();
     await expect(page).toHaveURL('/');
@@ -91,7 +91,7 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Como funciona' })).toBeVisible();
 
     await page.goto('/testimonials');
-    await expect(page.locator('h1#testimonials-hero-heading')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Depoimentos' })).toBeVisible();
   });
 
   test('should persist header and footer across all pages', async ({ page }) => {

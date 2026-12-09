@@ -172,5 +172,30 @@
       "title": "Want to help?",
       "link": "See how to submit a location"
     }
+  },
+  "Testimonials": {
+    "metaTitle": "Testimonials — Community Cares",
+    "metaDescription": "People who cook, help and receive tell how Community Cares works.",
+    "title": "Testimonials",
+    "lead": "People who cook, help and receive tell how Community Cares works.",
+    "listTitle": "Latest testimonials",
+    "form": {
+      "title": "Share your experience",
+      "body": "Do not write other people's phone numbers or addresses.",
+      "name": {
+        "label": "Your name",
+        "placeholder": "E.g., Ana Teresa"
+      },
+      "role": {
+        "label": "How you take part",
+        "placeholder": "E.g., volunteer, cook, resident"
+      },
+      "message": {
+        "label": "Testimonial",
+        "placeholder": "Tell us what changed for you",
+        "hint": "Up to 280 characters."
+      },
+      "submit": "Send testimonial"
+    }
   }
 }
