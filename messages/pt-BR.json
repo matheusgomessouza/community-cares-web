@@ -172,5 +172,30 @@
       "title": "Quer ajudar?",
       "link": "Veja como enviar um local"
     }
+  },
+  "Testimonials": {
+    "metaTitle": "Depoimentos — Community Cares",
+    "metaDescription": "Quem cozinha, quem ajuda e quem recebe conta como o Community Cares funciona.",
+    "title": "Depoimentos",
+    "lead": "Quem cozinha, quem ajuda e quem recebe conta como o Community Cares funciona.",
+    "listTitle": "Depoimentos recentes",
+    "form": {
+      "title": "Conte sua experiência",
+      "body": "Não escreva telefone nem endereço de outras pessoas.",
+      "name": {
+        "label": "Seu nome",
+        "placeholder": "Ex.: Ana Teresa"
+      },
+      "role": {
+        "label": "Como você participa",
+        "placeholder": "Ex.: voluntária, cozinheiro, morador"
+      },
+      "message": {
+        "label": "Depoimento",
+        "placeholder": "Conte o que mudou para você",
+        "hint": "Até 280 caracteres."
+      },
+      "submit": "Enviar depoimento"
+    }
   }
 }

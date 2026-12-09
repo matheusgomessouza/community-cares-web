@@ -164,6 +164,9 @@ Shared components are in `src/components/Site`.
   solidarity kitchen, shelter and hospital.
 - Show a testimonial only after a person gave it and an administrator
   approved it.
+- Until the testimonial form has an API, the Testimonials page shows the 4
+  sample testimonials of the code, and a new testimonial lives only in the
+  page state. The page does not promise a review or a first-name-only display.
 - A guideline or a step tells the visitor to send only what the location form
   accepts: name, type, address, telephone, the pin and 1 optional photo. The
   form has no field for opening hours, accessibility or a note. The "How it
