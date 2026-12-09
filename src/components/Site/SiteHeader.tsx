@@ -153,8 +153,14 @@ export function SiteHeader() {
       if (desktop.matches) setMenuOpen(false);
     };
     close();
-    desktop.addEventListener("change", close);
-    return () => desktop.removeEventListener("change", close);
+    // Safari 13 and older have only addListener. A missing addEventListener throws
+    // inside the effect, and React then unmounts the whole page.
+    if (typeof desktop.addEventListener === "function") {
+      desktop.addEventListener("change", close);
+      return () => desktop.removeEventListener("change", close);
+    }
+    desktop.addListener(close);
+    return () => desktop.removeListener(close);
   }, [menuOpen]);
 
   useEffect(() => {

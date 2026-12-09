@@ -106,6 +106,28 @@ describe("SiteHeader", () => {
       expect(document.getElementById("mobile-menu")).toBeNull();
       expect(listeners.size).toBe(0);
     });
+
+    it("uses addListener in a browser without addEventListener on the media query", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        media: query,
+        get matches() {
+          return desktop;
+        },
+        addListener: (listener: () => void) => listeners.add(listener),
+        removeListener: (listener: () => void) => listeners.delete(listener),
+      }));
+      renderPage();
+      const main = screen.getByRole("main");
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      await waitFor(() => expect(main).toHaveAttribute("inert"));
+      expect(listeners.size).toBe(1);
+
+      desktop = true;
+      act(() => listeners.forEach((listener) => listener()));
+
+      await waitFor(() => expect(main).not.toHaveAttribute("inert"));
+      expect(listeners.size).toBe(0);
+    });
   });
 
   it("returns the focus to the account button when Escape closes the account menu", async () => {
