@@ -1,79 +1,85 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ locale: 'pt-BR' });
+
+const home = { name: 'Community Cares, página inicial' };
+
 test.describe('Navigation', () => {
   test('should navigate through all main pages', async ({ page }) => {
-    // Start at home page
     await page.goto('/');
     await expect(page).toHaveTitle(/Community Cares/i);
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
 
-    // Navigate to About
-    await page.click('text=About');
+    await nav.getByRole('link', { name: 'Sobre' }).click();
     await expect(page).toHaveURL(/\/about/);
     await expect(page.locator('h1#hero-heading')).toContainText(/about/i);
 
-    // Navigate to How It Works
-    await page.click('text=How It Works');
+    await nav.getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/how-it-works/);
     await expect(page.locator('h1#main-heading')).toBeVisible();
 
-    // Navigate to Testimonials
-    await page.click('text=Testimonials');
+    await nav.getByRole('link', { name: 'Depoimentos' }).click();
     await expect(page).toHaveURL(/\/testimonials/);
     await expect(page.locator('h1#testimonials-hero-heading')).toContainText(/Stories/i);
 
-    // Navigate back to home via logo
-    await page.getByRole('link', { name: 'Community Cares', exact: true }).click();
+    await page.getByRole('banner').getByRole('link', home).click();
     await expect(page).toHaveURL('/');
   });
 
   test('should have working logo link on all pages', async ({ page }) => {
-    const pages = ['/about', '/how-it-works', '/testimonials'];
-
-    for (const pagePath of pages) {
+    // The sign-in page stays out: without NEXT_PUBLIC_GOOGLE_CLIENT_ID the
+    // Google provider throws after its script loads and unmounts the page.
+    for (const pagePath of ['/about', '/how-it-works', '/testimonials']) {
       await page.goto(pagePath);
-      await page.getByRole('link', { name: 'Community Cares', exact: true }).click();
+      await page.getByRole('banner').getByRole('link', home).click();
       await expect(page).toHaveURL('/');
     }
   });
 
   test('should display navigation links in header', async ({ page }) => {
     await page.goto('/');
-    
-    await expect(page.locator('nav >> text=About')).toBeVisible();
-    await expect(page.locator('nav >> text=How It Works')).toBeVisible();
-    await expect(page.locator('nav >> text=Testimonials')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+    await expect(nav.getByRole('link', { name: 'Como funciona' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Sobre' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Depoimentos' })).toBeVisible();
   });
 
   test('should toggle mobile menu', async ({ page }) => {
-    // Set mobile viewport
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
 
-    const mobileMenu = page.locator('[role="dialog"][aria-label="Mobile menu"]');
+    const mobileMenu = page.getByRole('dialog', { name: 'Menu' });
     await expect(mobileMenu).not.toBeVisible();
 
-    const menuButton = page.locator('[aria-label="Toggle menu"]');
-    await menuButton.click();
-
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
     await expect(mobileMenu).toBeVisible();
-    await expect(mobileMenu.locator('text=About')).toBeVisible();
+    await expect(mobileMenu.getByRole('link', { name: 'Sobre' })).toBeVisible();
 
-    await menuButton.click();
+    await page.getByRole('button', { name: 'Fechar menu' }).click();
     await expect(mobileMenu).not.toBeVisible();
+  });
+
+  test('should close the mobile menu with Escape and return the focus', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Menu' })).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeFocused();
   });
 
   test('should have proper ARIA attributes for accessibility', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
 
-    const menuButton = page.locator('[aria-label="Toggle menu"]');
+    const menuButton = page.getByRole('button', { name: 'Abrir menu' });
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 
     await menuButton.click();
-    await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-
-    const mobileDialog = page.locator('[role="dialog"]');
-    await expect(mobileDialog).toHaveAttribute('aria-modal', 'true');
+    await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
   });
 
   test('should handle direct URL access', async ({ page }) => {
@@ -88,13 +94,12 @@ test.describe('Navigation', () => {
     await expect(page.locator('h1#testimonials-hero-heading')).toBeVisible();
   });
 
-  test('should persist header across all pages', async ({ page }) => {
-    const pages = ['/', '/about', '/how-it-works', '/testimonials'];
-
-    for (const pagePath of pages) {
+  test('should persist header and footer across all pages', async ({ page }) => {
+    for (const pagePath of ['/', '/about', '/how-it-works', '/testimonials']) {
       await page.goto(pagePath);
-      await expect(page.locator('header').first()).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Community Cares', exact: true })).toBeVisible();
+      await expect(page.getByRole('banner')).toBeVisible();
+      await expect(page.getByRole('banner').getByRole('link', home)).toBeVisible();
+      await expect(page.getByRole('contentinfo')).toBeVisible();
     }
   });
 });

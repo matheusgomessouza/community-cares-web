@@ -1,0 +1,108 @@
+{
+  "Metadata": {
+    "title": "Community Cares — Free food, close to the people who need it",
+    "description": "Community kitchens, solidarity kitchens, shelters and hospitals that serve free food. Volunteers submit the locations, and administrators check each one before publishing."
+  },
+  "Header": {
+    "skipToContent": "Skip to content",
+    "home": "Community Cares, home page",
+    "mainNav": "Main navigation",
+    "howItWorks": "How it works",
+    "about": "About",
+    "testimonials": "Testimonials",
+    "submit": "Submit location",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "accountMenu": "Account menu",
+    "logout": "Log out"
+  },
+  "Language": {
+    "label": "Language",
+    "pt-BR": "Português (BR)",
+    "en": "English",
+    "short": {
+      "pt-BR": "PT",
+      "en": "EN"
+    }
+  },
+  "Footer": {
+    "tagline": "Building communities that care.",
+    "navigate": "Navigate",
+    "participate": "Get involved",
+    "submit": "Submit a location",
+    "signIn": "Sign in",
+    "legal": "© {year} Community Cares"
+  },
+  "Landing": {
+    "hero": {
+      "eyebrow": "Free food map",
+      "title": "Free food, close to the people who need it.",
+      "body": "Community Cares brings together community kitchens, solidarity kitchens, shelters and hospitals that serve free food. Volunteers submit the locations, and administrators check each one before publishing.",
+      "primary": "Submit a location",
+      "secondary": "How it works",
+      "note": "Seeing the locations is free.",
+      "phoneAlt": "Community Cares app screen with a map and pins for places that serve food.",
+      "mapAlt": "Map with pins for a community kitchen, a solidarity kitchen, a shelter and a hospital."
+    },
+    "trust": {
+      "title": "Why you can trust the map",
+      "checked": {
+        "title": "Checked before publishing",
+        "body": "Administrators check the address and the contact."
+      },
+      "types": {
+        "title": "Four types of location",
+        "body": "Community and solidarity kitchens, shelters and hospitals."
+      },
+      "free": {
+        "title": "Free, no ads",
+        "body": "Nobody pays to see or to submit a location."
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From the neighborhood to the map in 3 steps",
+      "steps": {
+        "submit": {
+          "title": "Someone submits a location",
+          "body": "On the website, with name, type, address, contact and the pin on the map."
+        },
+        "review": {
+          "title": "An administrator checks it",
+          "body": "The address and the contact must match before the location goes on the map."
+        },
+        "publish": {
+          "title": "The location shows up in the app",
+          "body": "People who need food find the address and the contact on the map."
+        }
+      },
+      "link": "See the step by step"
+    },
+    "types": {
+      "eyebrow": "On the map",
+      "title": "What you find on the map",
+      "communityKitchen": {
+        "title": "Community kitchen",
+        "body": "Meals cooked by the neighborhood community."
+      },
+      "solidarityKitchen": {
+        "title": "Solidarity kitchen",
+        "body": "Food made by solidarity groups and movements."
+      },
+      "shelter": {
+        "title": "Shelter",
+        "body": "A place to spend the night that also offers food."
+      },
+      "hospital": {
+        "title": "Hospital",
+        "body": "Hospitals that serve free meals."
+      }
+    },
+    "cta": {
+      "title": "Know a place that serves food?",
+      "body": "Send the details. An administrator checks them before publishing.",
+      "button": "Submit a location"
+    }
+  }
+}

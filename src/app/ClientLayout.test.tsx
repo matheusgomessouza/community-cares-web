@@ -1,523 +1,283 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
-import React from 'react';
-import ClientLayout from './ClientLayout';
-import api from '@/lib/api';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { screen, waitFor, fireEvent, within } from "@testing-library/react";
+import { axe } from "jest-axe";
 
-// Mock next/navigation
-vi.mock('next/navigation', () => ({
-  usePathname: vi.fn(() => '/'),
+import ClientLayout from "./ClientLayout";
+import api from "@/lib/api";
+import { usePathname } from "next/navigation";
+import { renderWithIntl } from "@/test/intl";
+
+vi.mock("next/navigation", () => ({
+  usePathname: vi.fn(() => "/"),
 }));
 
-// Mock next/image
-vi.mock('next/image', () => ({
-  default: ({ src, alt, width, height, className }: any) => (
+vi.mock("@/i18n/navigation", async () => {
+  const nav = await import("next/navigation");
+  return {
+    Link: ({ href, locale, children, ...rest }: any) => (
+      <a href={locale ? `/${locale}${href === "/" ? "" : href}` : href} {...rest}>
+        {children}
+      </a>
+    ),
+    usePathname: () => nav.usePathname(),
+  };
+});
+
+vi.mock("next/image", () => ({
+  default: ({ src, alt, width, height }: any) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img 
-      src={src} 
-      alt={alt} 
-      width={width} 
-      height={height} 
-      className={className}
-    />
+    <img src={src} alt={alt} width={width} height={height} />
   ),
 }));
 
-// Mock api
-vi.mock('@/lib/api');
+vi.mock("@/lib/api");
 
-describe('ClientLayout', () => {
-  const mockUserData = {
-    name: 'John Doe',
-    avatar_url: 'https://example.com/avatar.jpg',
-    provider: 'google',
-  };
+const signedIn = {
+  name: "Ana Teresa",
+  avatar_url: "https://avatars.githubusercontent.com/u/1",
+  provider: "github",
+};
 
+function renderLayout(locale: "pt-BR" | "en" = "pt-BR") {
+  return renderWithIntl(
+    <ClientLayout>
+      <p>Conteúdo da página</p>
+    </ClientLayout>,
+    { locale },
+  );
+}
+
+describe("ClientLayout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Mock window.location.href
+    vi.mocked(usePathname).mockReturnValue("/");
+    vi.mocked(api.get).mockRejectedValue(new Error("401"));
+    vi.mocked(api.post).mockResolvedValue({ data: {} });
     delete (window as any).location;
-    (window as any).location = { href: '' };
+    (window as any).location = { href: "" };
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  describe('Authentication state', () => {
-    it('should fetch user data on mount', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(api.get).toHaveBeenCalledWith('/auth/me');
-      });
+  describe("Page structure", () => {
+    it("renders the children inside the main landmark", () => {
+      renderLayout();
+      const main = screen.getByRole("main");
+      expect(main).toHaveAttribute("id", "main-content");
+      expect(within(main).getByText("Conteúdo da página")).toBeInTheDocument();
     });
 
-    it('should display user info when authenticated', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-        expect(screen.getByText('google')).toBeInTheDocument();
-      });
+    it("renders a skip link to the main content", () => {
+      renderLayout();
+      expect(
+        screen.getByRole("link", { name: "Pular para o conteúdo" }),
+      ).toHaveAttribute("href", "#main-content");
     });
 
-    it('should display avatar image when avatar_url is provided', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        const avatars = screen.queryAllByRole('img', { name: 'John Doe' });
-        expect(avatars[0]).toHaveAttribute('src', 'https://example.com/avatar.jpg');
-      });
+    it("renders the header and the footer", () => {
+      renderLayout();
+      expect(screen.getByRole("banner")).toBeInTheDocument();
+      expect(screen.getByRole("contentinfo")).toBeInTheDocument();
     });
 
-    it('should display first letter when no avatar_url', async () => {
-      vi.mocked(api.get).mockResolvedValue({
-        data: { ...mockUserData, avatar_url: '' },
-      });
+    it("has no axe violations", async () => {
+      const { container } = renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalled());
+      expect((await axe(container)).violations).toEqual([]);
+    });
+  });
 
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(screen.getAllByText('J')[0]).toBeInTheDocument();
-      });
+  describe("Navigation", () => {
+    it("links the main navigation to the public pages", () => {
+      renderLayout();
+      const nav = screen.getAllByRole("navigation", { name: "Navegação principal" })[0];
+      expect(within(nav).getByRole("link", { name: "Como funciona" })).toHaveAttribute("href", "/how-it-works");
+      expect(within(nav).getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/about");
+      expect(within(nav).getByRole("link", { name: "Depoimentos" })).toHaveAttribute("href", "/testimonials");
     });
 
-    it('should not display user info when not authenticated', async () => {
-      vi.mocked(api.get).mockRejectedValue(new Error('Unauthorized'));
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(screen.queryByText('John Doe')).not.toBeInTheDocument();
-      });
+    it("links the logo to the landing page", () => {
+      renderLayout();
+      const logos = screen.getAllByRole("link", { name: "Community Cares, página inicial" });
+      expect(logos.length).toBeGreaterThan(0);
+      for (const logo of logos) expect(logo).toHaveAttribute("href", "/");
     });
 
-    it('should handle auth check on pathname change', async () => {
-      const { usePathname } = await import('next/navigation');
-      const mockUsePathname = vi.mocked(usePathname);
+    it("marks the current page", () => {
+      vi.mocked(usePathname).mockReturnValue("/about");
+      renderLayout();
+      const nav = screen.getAllByRole("navigation", { name: "Navegação principal" })[0];
+      expect(within(nav).getByRole("link", { name: "Sobre" })).toHaveAttribute("aria-current", "page");
+    });
 
-      mockUsePathname.mockReturnValue('/about');
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
+    it("shows the English labels on the English site", () => {
+      renderLayout("en");
+      expect(screen.getAllByRole("link", { name: "How it works" }).length).toBeGreaterThan(0);
+      expect(screen.getByRole("link", { name: "Submit location" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Skip to content" })).toBeInTheDocument();
+    });
+  });
 
-      const { rerender } = render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
+  describe("Language switcher", () => {
+    it("links both languages and marks the current one", () => {
+      renderLayout();
+      const group = screen.getAllByRole("group", { name: "Idioma" })[0];
+      const pt = within(group).getByRole("link", { name: "Português (BR)" });
+      const en = within(group).getByRole("link", { name: "English" });
+      expect(pt).toHaveAttribute("aria-current", "true");
+      expect(en).not.toHaveAttribute("aria-current");
+      expect(en).toHaveAttribute("href", "/en");
+      expect(en).toHaveAttribute("lang", "en");
+    });
+  });
 
-      await waitFor(() => {
-        expect(api.get).toHaveBeenCalledTimes(1);
-      });
+  describe("Authentication state", () => {
+    it("fetches the session on mount", async () => {
+      renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalledWith("/auth/me"));
+    });
 
-      // Change pathname
-      mockUsePathname.mockReturnValue('/how-it-works');
-      
+    it("fetches the session again when the path changes", async () => {
+      const { rerender } = renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalledTimes(1));
+      vi.mocked(usePathname).mockReturnValue("/about");
       rerender(
         <ClientLayout>
-          <div>New Content</div>
-        </ClientLayout>
+          <p>Conteúdo da página</p>
+        </ClientLayout>,
       );
+      await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+    });
 
-      await waitFor(() => {
-        expect(api.get).toHaveBeenCalledTimes(2);
-      });
+    it("sends a visitor without a session to the sign-in page", async () => {
+      renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalled());
+      expect(screen.getByRole("link", { name: "Enviar local" })).toHaveAttribute("href", "/sign-in");
+      expect(screen.queryByRole("button", { name: "Menu da conta" })).not.toBeInTheDocument();
+    });
+
+    it("shows the user and sends the submit link to the form", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      renderLayout();
+      expect(await screen.findByText("Ana Teresa")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Enviar local" })).toHaveAttribute("href", "/location");
+    });
+
+    it("shows the avatar image when the provider sends one", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      const { container } = renderLayout();
+      await screen.findByText("Ana Teresa");
+      expect(container.querySelector(`img[src="${signedIn.avatar_url}"]`)).not.toBeNull();
+    });
+
+    it("shows the initials when the provider sends no avatar", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: { ...signedIn, avatar_url: "" } });
+      renderLayout();
+      await screen.findByText("Ana Teresa");
+      expect(screen.getByText("AT")).toBeInTheDocument();
+    });
+
+    it("treats an empty session as signed out", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: {} });
+      renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalled());
+      expect(screen.queryByRole("button", { name: "Menu da conta" })).not.toBeInTheDocument();
     });
   });
 
-  describe('Logout functionality', () => {
-    it('should logout successfully and redirect to home', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-      vi.mocked(api.post).mockResolvedValue({ data: { success: true } });
+  describe("Account menu and logout", () => {
+    async function openAccountMenu() {
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      renderLayout();
+      fireEvent.click(await screen.findByRole("button", { name: "Menu da conta" }));
+    }
 
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      // Wait for user data to load
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-      });
-
-      // Open dropdown
-      const toggleButton = screen.getByLabelText('Toggle user menu');
-      fireEvent.click(toggleButton);
-
-      // Click logout
-      const logoutButtons = screen.getAllByLabelText('Log out');
-      fireEvent.click(logoutButtons[0]);
-
-      await waitFor(() => {
-        expect(api.post).toHaveBeenCalledWith('/auth/logout');
-        expect(window.location.href).toBe('/');
-      });
+    it("toggles the account menu", async () => {
+      await openAccountMenu();
+      const trigger = screen.getByRole("button", { name: "Menu da conta" });
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
 
-    it('should handle logout error gracefully', async () => {
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-      vi.mocked(api.post).mockRejectedValue(new Error('Logout failed'));
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-      });
-
-      // Open dropdown
-      const toggleButton = screen.getByLabelText('Toggle user menu');
-      fireEvent.click(toggleButton);
-
-      // Click logout
-      const logoutButtons = screen.getAllByLabelText('Log out');
-      fireEvent.click(logoutButtons[0]);
-
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalled();
-        expect(window.location.href).toBe('/');
-      });
-
-      consoleErrorSpy.mockRestore();
+    it("closes the account menu with Escape", async () => {
+      await openAccountMenu();
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
     });
 
-    it('should clear user state on logout', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-      vi.mocked(api.post).mockResolvedValue({ data: { success: true } });
+    it("logs out and returns to the landing page", async () => {
+      await openAccountMenu();
+      fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+      await waitFor(() => expect(api.post).toHaveBeenCalledWith("/auth/logout"));
+      await waitFor(() => expect(window.location.href).toBe("/"));
+      expect(screen.queryByText("Ana Teresa")).not.toBeInTheDocument();
+    });
 
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
+    it("returns to the English landing page on the English site", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      renderLayout("en");
+      fireEvent.click(await screen.findByRole("button", { name: "Account menu" }));
+      fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+      await waitFor(() => expect(window.location.href).toBe("/en"));
+    });
 
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-      });
-
-      // Mock API to simulate logged out state
-      vi.mocked(api.get).mockRejectedValue(new Error('Unauthorized'));
-
-      // Open dropdown and logout
-      const toggleButton = screen.getByLabelText('Toggle user menu');
-      fireEvent.click(toggleButton);
-
-      const logoutButtons = screen.getAllByLabelText('Log out');
-      fireEvent.click(logoutButtons[0]);
-
-      // State should be cleared (redirect will happen)
-      await waitFor(() => {
-        expect(window.location.href).toBe('/');
-      });
+    it("clears the session when the logout request fails", async () => {
+      vi.mocked(api.post).mockRejectedValue(new Error("network"));
+      await openAccountMenu();
+      fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+      await waitFor(() => expect(window.location.href).toBe("/"));
+      expect(screen.queryByText("Ana Teresa")).not.toBeInTheDocument();
     });
   });
 
-  describe('Navigation', () => {
-    it('should render all navigation links', () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      expect(screen.getAllByText('About')[0]).toBeInTheDocument();
-      expect(screen.getAllByText('How It Works')[0]).toBeInTheDocument();
-      expect(screen.getAllByText('Testimonials')[0]).toBeInTheDocument();
+  describe("Mobile menu", () => {
+    it("opens and closes the menu", () => {
+      renderLayout();
+      const button = screen.getByRole("button", { name: "Abrir menu" });
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(button).toHaveAccessibleName("Fechar menu");
+      const dialog = screen.getByRole("dialog", { name: "Menu" });
+      expect(dialog).toHaveAttribute("aria-modal", "true");
+      fireEvent.click(button);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it('should render logo with correct link', () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      const logo = screen.getByText('Community Cares');
-      const logoLink = logo.closest('a');
-      expect(logoLink).toHaveAttribute('href', '/');
+    it("closes the menu with Escape", () => {
+      renderLayout();
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it('should have correct href attributes for nav links', () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      const aboutLinks = screen.getAllByText('About');
-      expect(aboutLinks[0].closest('a')).toHaveAttribute('href', '/about');
-
-      const howItWorksLinks = screen.getAllByText('How It Works');
-      expect(howItWorksLinks[0].closest('a')).toHaveAttribute('href', '/how-it-works');
-
-      const testimonialsLinks = screen.getAllByText('Testimonials');
-      expect(testimonialsLinks[0].closest('a')).toHaveAttribute('href', '/testimonials');
-    });
-  });
-
-  describe('Mobile menu', () => {
-    it('should toggle mobile menu on button click', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      const menuButton = screen.getByLabelText('Toggle menu');
-      
-      // Menu should be closed initially
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-      // Open menu
-      fireEvent.click(menuButton);
-      
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      // Close menu
-      fireEvent.click(menuButton);
-      
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+    it("moves the focus into the menu", () => {
+      renderLayout();
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      const dialog = screen.getByRole("dialog", { name: "Menu" });
+      expect(dialog.contains(document.activeElement)).toBe(true);
     });
 
-    it('should close mobile menu when clicking a nav link', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      // Open menu
-      const menuButton = screen.getByLabelText('Toggle menu');
-      fireEvent.click(menuButton);
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      // Click a nav link inside mobile menu
-      const mobileDialog = screen.getByRole('dialog');
-      const aboutLink = mobileDialog.querySelector('a[href="/about"]');
-      
-      if (aboutLink) {
-        fireEvent.click(aboutLink);
-      }
-
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+    it("closes the menu when a link is chosen", () => {
+      renderLayout();
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      const dialog = screen.getByRole("dialog", { name: "Menu" });
+      fireEvent.click(within(dialog).getByRole("link", { name: "Sobre" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it('should show user info in mobile menu when authenticated', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      // Wait for auth
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-      });
-
-      // Open mobile menu
-      const menuButton = screen.getByLabelText('Toggle menu');
-      fireEvent.click(menuButton);
-
-      await waitFor(() => {
-        const dialog = screen.getByRole('dialog');
-        expect(dialog).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('User dropdown', () => {
-    it('should toggle user dropdown on click', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-      });
-
-      const toggleButton = screen.getByLabelText('Toggle user menu');
-      
-      // Dropdown should be closed initially
-      expect(screen.queryByText('Log out')).not.toBeInTheDocument();
-
-      // Open dropdown
-      fireEvent.click(toggleButton);
-      
-      await waitFor(() => {
-        expect(screen.getByText('Log out')).toBeInTheDocument();
-      });
-
-      // Close dropdown
-      fireEvent.click(toggleButton);
-      
-      await waitFor(() => {
-        expect(screen.queryByText('Log out')).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('Children rendering', () => {
-    it('should render children content', () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div data-testid="child-content">Test Content</div>
-        </ClientLayout>
-      );
-
-      expect(screen.getByTestId('child-content')).toBeInTheDocument();
-      expect(screen.getByText('Test Content')).toBeInTheDocument();
-    });
-  });
-
-  describe('Error handling', () => {
-    it('should handle auth/me error gracefully', async () => {
-      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      
-      vi.mocked(api.get).mockRejectedValue(new Error('Network error'));
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          '/auth/me failed',
-          expect.any(Error)
-        );
-      });
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should set isLoggedIn to false when auth fails', async () => {
-      vi.mocked(api.get).mockRejectedValue(new Error('Unauthorized'));
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      await waitFor(() => {
-        // Should not show user menu
-        expect(screen.queryByLabelText('Toggle user menu')).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have proper ARIA labels', () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      expect(screen.getByLabelText('Main navigation')).toBeInTheDocument();
-      expect(screen.getByLabelText('Toggle menu')).toBeInTheDocument();
-    });
-
-    it('should have proper aria-expanded on mobile menu button', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      const menuButton = screen.getByLabelText('Toggle menu');
-      
-      expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-
-      fireEvent.click(menuButton);
-
-      await waitFor(() => {
-        expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-      });
-    });
-
-    it('should have role="dialog" on mobile menu', async () => {
-      vi.mocked(api.get).mockResolvedValue({ data: mockUserData });
-
-      render(
-        <ClientLayout>
-          <div>Test Content</div>
-        </ClientLayout>
-      );
-
-      const menuButton = screen.getByLabelText('Toggle menu');
-      fireEvent.click(menuButton);
-
-      await waitFor(() => {
-        const dialog = screen.getByRole('dialog');
-        expect(dialog).toHaveAttribute('aria-modal', 'true');
-        expect(dialog).toHaveAttribute('aria-label', 'Mobile menu');
-      });
+    it("shows the user and the logout button when signed in", async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      renderLayout();
+      await screen.findByText("Ana Teresa");
+      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+      const dialog = screen.getByRole("dialog", { name: "Menu" });
+      expect(within(dialog).getByText("Ana Teresa")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Sair" })).toBeInTheDocument();
     });
   });
 });

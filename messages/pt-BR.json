@@ -1,0 +1,108 @@
+{
+  "Metadata": {
+    "title": "Community Cares — Comida gratuita perto de quem precisa",
+    "description": "Cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais que servem comida de graça. Voluntários indicam os locais, e administradores conferem cada um antes de publicar."
+  },
+  "Header": {
+    "skipToContent": "Pular para o conteúdo",
+    "home": "Community Cares, página inicial",
+    "mainNav": "Navegação principal",
+    "howItWorks": "Como funciona",
+    "about": "Sobre",
+    "testimonials": "Depoimentos",
+    "submit": "Enviar local",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "menu": "Menu",
+    "accountMenu": "Menu da conta",
+    "logout": "Sair"
+  },
+  "Language": {
+    "label": "Idioma",
+    "pt-BR": "Português (BR)",
+    "en": "English",
+    "short": {
+      "pt-BR": "PT",
+      "en": "EN"
+    }
+  },
+  "Footer": {
+    "tagline": "Construindo comunidades que acolhem.",
+    "navigate": "Navegue",
+    "participate": "Participe",
+    "submit": "Enviar um local",
+    "signIn": "Entrar",
+    "legal": "© {year} Community Cares"
+  },
+  "Landing": {
+    "hero": {
+      "eyebrow": "Mapa de comida gratuita",
+      "title": "Comida gratuita perto de quem precisa.",
+      "body": "O Community Cares reúne cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais que servem comida de graça. Voluntários indicam os locais, e administradores conferem cada um antes de publicar.",
+      "primary": "Enviar um local",
+      "secondary": "Como funciona",
+      "note": "Ver os locais é gratuito.",
+      "phoneAlt": "Tela do app Community Cares com um mapa e pinos de locais que servem comida.",
+      "mapAlt": "Mapa com pinos de cozinha comunitária, cozinha solidária, abrigo e hospital."
+    },
+    "trust": {
+      "title": "Por que confiar no mapa",
+      "checked": {
+        "title": "Conferido antes de publicar",
+        "body": "Administradores conferem o endereço e o contato."
+      },
+      "types": {
+        "title": "Quatro tipos de local",
+        "body": "Cozinhas comunitárias e solidárias, abrigos e hospitais."
+      },
+      "free": {
+        "title": "Gratuito e sem anúncios",
+        "body": "Ninguém paga para ver ou para enviar um local."
+      }
+    },
+    "how": {
+      "eyebrow": "Como funciona",
+      "title": "Do bairro para o mapa em 3 passos",
+      "steps": {
+        "submit": {
+          "title": "Alguém indica um local",
+          "body": "Pelo site, com nome, tipo, endereço, contato e o pino no mapa."
+        },
+        "review": {
+          "title": "Um administrador confere",
+          "body": "O endereço e o contato precisam conferir antes de o local ir para o mapa."
+        },
+        "publish": {
+          "title": "O local aparece no app",
+          "body": "Quem precisa encontra o endereço e o contato no mapa."
+        }
+      },
+      "link": "Ver o passo a passo"
+    },
+    "types": {
+      "eyebrow": "No mapa",
+      "title": "O que você encontra no mapa",
+      "communityKitchen": {
+        "title": "Cozinha comunitária",
+        "body": "Refeições preparadas pela comunidade do bairro."
+      },
+      "solidarityKitchen": {
+        "title": "Cozinha solidária",
+        "body": "Comida feita por grupos e movimentos solidários."
+      },
+      "shelter": {
+        "title": "Abrigo",
+        "body": "Lugar para passar a noite que também oferece comida."
+      },
+      "hospital": {
+        "title": "Hospital",
+        "body": "Hospitais que servem refeição gratuita."
+      }
+    },
+    "cta": {
+      "title": "Conhece um lugar que serve comida?",
+      "body": "Envie os dados. Um administrador confere antes de publicar.",
+      "button": "Enviar um local"
+    }
+  }
+}

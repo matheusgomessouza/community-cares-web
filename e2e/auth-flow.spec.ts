@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Authentication Flow', () => {
   test.describe('Login Page', () => {
     test('should display login page elements', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/sign-in');
       // Seletores corrigidos para bater com o componente real
       await expect(page.locator('button:has-text("Google")')).toBeVisible();
       await expect(page.locator('button:has-text("GitHub")')).toBeVisible();
@@ -11,7 +11,7 @@ test.describe('Authentication Flow', () => {
     });
 
     test('should have accessible login buttons', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/sign-in');
       const googleButton = page.locator('button:has-text("Google")');
       await googleButton.focus();
       await expect(googleButton).toBeFocused();
@@ -20,14 +20,14 @@ test.describe('Authentication Flow', () => {
 
   test.describe('Google OAuth Flow (Mocked)', () => {
     test('should handle Google login button click', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/sign-in');
       await expect(page.locator('button:has-text("Google")')).toBeEnabled();
     });
   });
 
   test.describe('GitHub OAuth Flow (Mocked)', () => {
     test('should handle GitHub login button click', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/sign-in');
       await expect(page.locator('button:has-text("GitHub")')).toBeEnabled();
     });
   });
@@ -53,7 +53,10 @@ test.describe('Authentication Flow', () => {
         }),
       );
 
+      // GitHub returns to the site root. The middleware sends the code on
+      // to the sign-in page.
       await page.goto('/?code=fake');
+      await expect(page).toHaveURL(/\/sign-in\?code=fake/);
 
       const error = page.getByText(
         'Erro na autenticação. Verifique e tente novamente.',

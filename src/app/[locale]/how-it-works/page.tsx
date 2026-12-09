@@ -258,7 +258,7 @@ export default function HowItWorksPage() {
             )}
             {!isLoggedIn && (
               <Link
-                href="/"
+                href="/sign-in"
                 className="text-gray underline hover:text-darkOrange font-paragraph transition-colors"
               >
                 Back to Login
