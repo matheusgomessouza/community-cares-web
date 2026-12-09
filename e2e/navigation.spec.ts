@@ -12,7 +12,7 @@ test.describe('Navigation', () => {
 
     await nav.getByRole('link', { name: 'Sobre' }).click();
     await expect(page).toHaveURL(/\/about/);
-    await expect(page.locator('h1#hero-heading')).toContainText(/about/i);
+    await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
 
     await nav.getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/how-it-works/);
@@ -85,7 +85,7 @@ test.describe('Navigation', () => {
   test('should handle direct URL access', async ({ page }) => {
     await page.goto('/about');
     await expect(page).toHaveURL(/\/about/);
-    await expect(page.locator('h1#hero-heading')).toContainText(/about/i);
+    await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
 
     await page.goto('/how-it-works');
     await expect(page.getByRole('heading', { level: 1, name: 'Como funciona' })).toBeVisible();

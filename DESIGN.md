@@ -158,6 +158,8 @@ Shared components are in `src/components/Site`.
   - "volunteer project, non-profit";
   - the testimonials, which are invented in the design file and Lorem Ipsum
     in the code.
+- The About page replaces "Made by local volunteers" with "Locations sent by
+  volunteers". The code confirms only that volunteers submit the locations.
 - The 4 location types come from the location form: community kitchen,
   solidarity kitchen, shelter and hospital.
 - Show a testimonial only after a person gave it and an administrator
