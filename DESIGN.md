@@ -96,7 +96,7 @@ Every text pair below passes WCAG 2.2 AA. Check a new pair before you use it.
 
 | Breakpoint | Width | Layout |
 |---|---|---|
-| default | 360 px and up | One column. Mobile header with the menu button. |
+| default | 320 px and up | One column. Mobile header with the menu button. |
 | `sm` | 640 px | Buttons sit side by side. |
 | `md` | 768 px | Grids use 2 or 3 columns. |
 | `lg` | 1024 px | Desktop header and footer. Hero has 2 columns. |
@@ -104,8 +104,8 @@ Every text pair below passes WCAG 2.2 AA. Check a new pair before you use it.
 
 - Page content has a maximum width of 1440 px. Side padding is 20 px, 40 px
   from `md` and 80 px from `lg`.
-- No page scrolls horizontally at 360, 768, 1024 or 1440 px.
-  `e2e/landing.spec.ts` checks the landing page.
+- No page scrolls horizontally at 320, 360, 768, 1024 or 1440 px. The header
+  keeps its 16 px side padding. `e2e/landing.spec.ts` checks the landing page.
 
 ## Components
 
@@ -118,7 +118,7 @@ Shared components are in `src/components/Site`.
 | `LanguageSwitcher` | One link per locale. The current locale has `aria-current="true"`. Each link has the `lang` attribute of its language. |
 | `SubmitLocationLink` | Goes to `/location` with a session and to `/sign-in` without one. Use it for every "Enviar um local" action. |
 | `buttonClasses` | `primary` and `secondary`. Height 44 px (`md`) or 40 px (`sm`). Use `{ onAction: true }` on an `action` background so that the focus ring stays visible. |
-| `Logo` | Mark and wordmark. Sizes `sm`, `md` and `lg`. `inverse` for dark surfaces. |
+| `Logo` | Mark and wordmark. Sizes `sm`, `md` and `lg`. `inverse` for dark surfaces. Below 360 px, `sm` shows the mark only. |
 
 ## Interaction and accessibility
 

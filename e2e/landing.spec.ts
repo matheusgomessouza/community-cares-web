@@ -84,12 +84,19 @@ test.describe('Landing page in English', () => {
 test.describe('Landing page layout', () => {
   test.use({ locale: 'pt-BR' });
 
-  for (const width of [360, 768, 1024, 1440]) {
+  for (const width of [320, 360, 768, 1024, 1440]) {
     test(`fits ${width} px without horizontal scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth).toBeLessThanOrEqual(width);
+
+      // The header controls must keep the 16 px side padding, not only fit.
+      const menu = page.getByRole('button', { name: 'Abrir menu' });
+      if (await menu.isVisible()) {
+        const box = (await menu.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(width - 16);
+      }
     });
   }
 });

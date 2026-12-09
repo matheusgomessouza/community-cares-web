@@ -142,7 +142,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-surface-raised">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 lg:h-16 lg:px-6">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 lg:h-16 lg:gap-6 lg:px-6">
         <Link
           href="/"
           aria-label={t("home")}
