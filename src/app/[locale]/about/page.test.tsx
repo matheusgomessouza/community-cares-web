@@ -62,7 +62,7 @@ describe("AboutPage", () => {
     const findFoodLink = screen.getByRole("link", {
       name: /find food locations near you/i,
     });
-    expect(findFoodLink).toHaveAttribute("href", "/");
+    expect(findFoodLink).toHaveAttribute("href", "/sign-in");
 
     const learnMoreLink = screen.getByRole("link", {
       name: /learn how community cares works/i,
