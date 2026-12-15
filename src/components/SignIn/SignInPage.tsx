@@ -5,6 +5,7 @@ import { BadgeCheck, MapPin, Smartphone, type LucideIcon } from "lucide-react";
 
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
 import { GoogleButtonComponent } from "@/components/Button/GoogleButtonComponent";
+import { WakeApi } from "@/components/SignIn/WakeApi";
 
 const POINTS: ReadonlyArray<{ key: string; icon: LucideIcon }> = [
   { key: "checked", icon: BadgeCheck },
@@ -40,6 +41,7 @@ export function SignInPage() {
         </ul>
       </div>
 
+      <WakeApi />
       <section
         aria-labelledby="sign-in-card-title"
         className="flex flex-col gap-4 border-t border-line pt-5 lg:w-[460px] lg:shrink-0 lg:rounded-lg lg:border lg:bg-surface-raised lg:p-8"
@@ -53,9 +55,9 @@ export function SignInPage() {
         <Suspense fallback={<p className="font-sans text-small text-fg-secondary">{t("loading")}</p>}>
           <div className="flex flex-col gap-2.5 pt-1">
             <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ""}>
-              <GoogleButtonComponent labels={{ idle: t("google"), busy: t("busy") }} />
+              <GoogleButtonComponent labels={{ idle: t("google"), busy: t("busy"), slow: t("slow") }} />
             </GoogleOAuthProvider>
-            <GitHubButtonComponent labels={{ idle: t("github"), busy: t("busy") }} />
+            <GitHubButtonComponent labels={{ idle: t("github"), busy: t("busy"), slow: t("slow") }} />
           </div>
         </Suspense>
         <p className="border-t border-line pt-4 font-sans text-caption text-fg-secondary">

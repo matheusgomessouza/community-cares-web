@@ -5,21 +5,27 @@ import { useRouter } from "next/navigation";
 import { IoLogoGoogle } from "react-icons/io5";
 import { Loader2 } from "lucide-react";
 import { buttonClasses } from "@/components/Site/buttonClasses";
+import { useSlowNotice } from "@/components/Button/useSlowNotice";
 import { CodeResponse, useGoogleLogin } from "@react-oauth/google";
-import api from "@/lib/api";
+import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
 
 import * as interfaces from "@/interfaces/index";
 
-type ButtonLabels = { idle: string; busy: string };
+type ButtonLabels = { idle: string; busy: string; slow: string };
 
 export function GoogleButtonComponent({
-  labels = { idle: "Google", busy: "Authenticating" },
+  labels = {
+    idle: "Google",
+    busy: "Authenticating",
+    slow: "The server is starting. This can take up to 1 minute.",
+  },
 }: {
   labels?: ButtonLabels;
 }) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [errorOnRequest, setErrorOnRequest] = useState<boolean>(false);
   const router = useRouter();
+  const slow = useSlowNotice(isAuthenticating);
 
   const handleLogin = useGoogleLogin({
     onSuccess: async (
@@ -33,12 +39,13 @@ export function GoogleButtonComponent({
         try {
           setIsAuthenticating(true);
 
-          await api.post(`/users/authenticate/google`, {
-            code: code,
-            env: "web",
-          });
+          await api.post(
+            `/users/authenticate/google`,
+            { code: code, env: "web" },
+            { timeout: AUTH_TIMEOUT_MS },
+          );
 
-          await api.get("/auth/me");
+          await api.get("/auth/me", { timeout: AUTH_TIMEOUT_MS });
           router.push("/location");
         } catch (error) {
           setIsAuthenticating(false);
@@ -63,6 +70,7 @@ export function GoogleButtonComponent({
       <button
         className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
         type="button"
+        disabled={isAuthenticating}
         onClick={() => handleLogin()}
       >
         {isAuthenticating ? (
@@ -77,6 +85,11 @@ export function GoogleButtonComponent({
           </>
         )}
       </button>
+      {slow && (
+        <p role="status" className="text-center font-sans text-small text-fg-secondary">
+          {labels.slow}
+        </p>
+      )}
       {errorOnRequest && (
         <p role="alert" className="text-center font-sans text-small font-semibold text-status-danger">
           Error on the authentication request, please try again.

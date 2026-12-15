@@ -1,7 +1,8 @@
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, test, expect, beforeEach, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
 import api from "@/lib/api";
 
@@ -21,6 +22,7 @@ vi.mock("@/lib/api", () => ({
     post: vi.fn(),
     get: vi.fn(),
   },
+  AUTH_TIMEOUT_MS: 90_000,
 }));
 
 const mockedApi = vi.mocked(api, true);
@@ -136,11 +138,12 @@ describe("Authorization component", () => {
           code: "abc123",
           env: "web",
         }),
+        { timeout: 90_000 },
       );
     });
 
     await waitFor(() => {
-      expect(mockedApi.get).toHaveBeenCalledWith("/auth/me");
+      expect(mockedApi.get).toHaveBeenCalledWith("/auth/me", { timeout: 90_000 });
     });
 
     expect(pushMock).toHaveBeenCalledWith("/location");
@@ -163,5 +166,33 @@ describe("Authorization component", () => {
     expect(pushMock).not.toHaveBeenCalled();
 
     errorSpy.mockRestore();
+  });
+
+  // The free Render instance can take about a minute to boot. Without the busy
+  // state, the return from GitHub looked like a page refresh.
+  test("shows the busy state during the code exchange and a notice when it is slow", () => {
+    vi.useFakeTimers();
+    try {
+      searchParams = new URLSearchParams("code=abc123");
+      mockedApi.post.mockReturnValue(new Promise(() => {}));
+
+      render(<GitHubButtonComponent labels={{ idle: "GitHub", busy: "Autenticando…", slow: "O servidor está iniciando." }} />);
+
+      const button = screen.getByRole("button");
+      expect(button).toHaveTextContent("Autenticando…");
+      expect(button).toBeDisabled();
+
+      act(() => {
+        vi.advanceTimersByTime(SLOW_NOTICE_MS - 1);
+      });
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("O servidor está iniciando.");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useRef } from "react";
-import api from "@/lib/api";
+import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
 import { useEffect, useCallback, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IoLogoGithub } from "react-icons/io";
 import { Loader2 } from "lucide-react";
 import { buttonClasses } from "@/components/Site/buttonClasses";
+import { useSlowNotice } from "@/components/Button/useSlowNotice";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_SCOPES = "read:user user:email";
@@ -32,10 +33,14 @@ function generateRandomString(length = 64) {
   return base64UrlEncode(array).slice(0, length);
 }
 
-type ButtonLabels = { idle: string; busy: string };
+type ButtonLabels = { idle: string; busy: string; slow: string };
 
 export function GitHubButtonComponent({
-  labels = { idle: "GitHub", busy: "Authenticating" },
+  labels = {
+    idle: "GitHub",
+    busy: "Authenticating",
+    slow: "The server is starting. This can take up to 1 minute.",
+  },
 }: {
   labels?: ButtonLabels;
 }) {
@@ -44,6 +49,7 @@ export function GitHubButtonComponent({
   const params = useSearchParams();
   const router = useRouter();
   const processedRef = useRef(false);
+  const slow = useSlowNotice(isAuthenticating);
 
   const startGithubFlow = useCallback(async () => {
     const clientId =
@@ -84,18 +90,19 @@ export function GitHubButtonComponent({
     try {
       const code = params.get("code");
       if (!code) return;
+      setIsAuthenticating(true);
 
       const codeVerifier =
         sessionStorage.getItem("github_code_verifier") || undefined;
 
-      const response = await api.post(`/users/authenticate/github`, {
-        code,
-        env: "web",
-        code_verifier: codeVerifier,
-      });
+      const response = await api.post(
+        `/users/authenticate/github`,
+        { code, env: "web", code_verifier: codeVerifier },
+        { timeout: AUTH_TIMEOUT_MS },
+      );
 
       if (response.status === 200) {
-        await api.get("/auth/me");
+        await api.get("/auth/me", { timeout: AUTH_TIMEOUT_MS });
         sessionStorage.removeItem("github_code_verifier");
         const url = new URL(window.location.href);
         url.searchParams.delete("code");
@@ -152,6 +159,12 @@ export function GitHubButtonComponent({
           </>
         )}
       </button>
+
+      {slow && (
+        <p role="status" className="text-center font-sans text-small text-fg-secondary">
+          {labels.slow}
+        </p>
+      )}
 
       {errorOnRequest && (
         <p role="alert" className="text-center font-sans text-small font-semibold text-status-danger">

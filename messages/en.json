@@ -217,6 +217,7 @@
     "google": "Continue with Google",
     "github": "Continue with GitHub",
     "busy": "Signing in…",
+    "slow": "The server is starting. This can take up to 1 minute.",
     "loading": "Loading…",
     "legal": "By signing in, you accept the terms of use and the privacy policy."
   },

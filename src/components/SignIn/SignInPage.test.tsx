@@ -17,7 +17,17 @@ vi.mock("@/components/Button/GitHubButtonComponent", () => ({
   GitHubButtonComponent: ({ labels }: any) => <button type="button">{labels.idle}</button>,
 }));
 
+const wakeApi = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+
+vi.mock("@/lib/api", () => ({ wakeApi }));
+
 describe("SignInPage", () => {
+  it("starts the wake-up of the API when it opens", () => {
+    wakeApi.mockClear();
+    renderWithIntl(<SignInPage />);
+    expect(wakeApi).toHaveBeenCalledTimes(1);
+  });
+
   it("shows one page heading and the sign-in card", () => {
     renderWithIntl(<SignInPage />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

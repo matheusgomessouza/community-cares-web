@@ -8,6 +8,7 @@ import {
   act,
 } from "@testing-library/react";
 import api from "@/lib/api";
+import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GoogleButtonComponent } from "./GoogleButtonComponent";
 
 const pushMock = vi.fn();
@@ -30,6 +31,7 @@ vi.mock("@/lib/api", () => ({
     post: vi.fn(),
     get: vi.fn(),
   },
+  AUTH_TIMEOUT_MS: 90_000,
 }));
 
 const mockedApi = vi.mocked(api, true);
@@ -79,8 +81,9 @@ describe("GoogleButtonComponent", () => {
       expect(mockedApi.post).toHaveBeenCalledWith(
         "/users/authenticate/google",
         { code: "auth-code", env: "web" },
+        { timeout: 90_000 },
       );
-      expect(mockedApi.get).toHaveBeenCalledWith("/auth/me");
+      expect(mockedApi.get).toHaveBeenCalledWith("/auth/me", { timeout: 90_000 });
       expect(pushMock).toHaveBeenCalledWith("/location");
     });
   });
@@ -187,5 +190,32 @@ describe("GoogleButtonComponent", () => {
     expect(logged).not.toContain("SECRET_CODE");
     expect(logged).not.toContain("SECRET_TOKEN");
     spy.mockRestore();
+  });
+
+  it("shows a notice when the code exchange is slow", async () => {
+    vi.useFakeTimers();
+    try {
+      mockedApi.post.mockReturnValue(new Promise(() => {}));
+
+      render(
+        <GoogleButtonComponent
+          labels={{ idle: "Google", busy: "Autenticando…", slow: "O servidor está iniciando." }}
+        />,
+      );
+
+      act(() => {
+        void onSuccessHandler?.({ code: "auth-code" });
+      });
+      expect(screen.getByRole("button")).toHaveTextContent("Autenticando…");
+      expect(screen.getByRole("button")).toBeDisabled();
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(SLOW_NOTICE_MS);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("O servidor está iniciando.");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

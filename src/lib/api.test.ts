@@ -96,4 +96,27 @@ describe('API Client', () => {
       expect(api.defaults.baseURL).toBe(baseURL);
     }
   });
+
+  describe('wakeApi', () => {
+    it('sends 1 request to the API root per page load, with the login timeout', async () => {
+      vi.stubEnv('NEXT_PUBLIC_API', 'https://api.example.com');
+      const client = await import('./api');
+      const get = vi.spyOn(client.default, 'get').mockResolvedValue({ status: 200 });
+
+      await client.wakeApi();
+      await client.wakeApi();
+
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledWith('/', { timeout: 90_000 });
+      expect(client.AUTH_TIMEOUT_MS).toBe(90_000);
+    });
+
+    it('ignores a failed wake-up request', async () => {
+      vi.stubEnv('NEXT_PUBLIC_API', 'https://api.example.com');
+      const client = await import('./api');
+      vi.spyOn(client.default, 'get').mockRejectedValue(new Error('timeout'));
+
+      await expect(client.wakeApi()).resolves.toBeUndefined();
+    });
+  });
 });
