@@ -3,7 +3,7 @@ import { ArrowRight, Heart, ShieldCheck, Users, type LucideIcon } from "lucide-r
 
 import { Link } from "@/i18n/navigation";
 
-const SECTIONS = ["what", "review"] as const;
+const SECTIONS = ["what", "review", "where"] as const;
 
 const VALUES: ReadonlyArray<{ key: string; icon: LucideIcon }> = [
   { key: "care", icon: Heart },

@@ -27,18 +27,18 @@
     }
   },
   "Footer": {
-    "tagline": "Building communities that care.",
+    "tagline": "Building communities that care. Blumenau, Santa Catarina.",
     "navigate": "Navigate",
     "participate": "Get involved",
     "submit": "Submit a location",
     "signIn": "Sign in",
-    "legal": "© {year} Community Cares"
+    "legal": "© {year} Community Cares · Blumenau / SC"
   },
   "Landing": {
     "hero": {
-      "eyebrow": "Free food map",
+      "eyebrow": "Blumenau · Santa Catarina",
       "title": "Free food, close to the people who need it.",
-      "body": "Community Cares brings together community kitchens, solidarity kitchens, shelters and hospitals that serve free food. Volunteers submit the locations, and administrators check each one before publishing.",
+      "body": "Community Cares brings together community kitchens, solidarity kitchens, shelters and hospitals that serve free food in Blumenau. Volunteers submit the locations, and administrators check each one before publishing.",
       "primary": "Submit a location",
       "secondary": "How it works",
       "note": "Seeing the locations is free.",
@@ -149,7 +149,7 @@
     "metaTitle": "About — Community Cares",
     "metaDescription": "Community Cares shows where to find free food: community kitchens, solidarity kitchens, shelters and hospitals. Administrators check each location before publishing.",
     "title": "About",
-    "lead": "Community Cares shows where to find free food. Free for everyone.",
+    "lead": "Community Cares shows where to find free food in Blumenau. Free for everyone.",
     "sections": {
       "what": {
         "title": "What the app does",
@@ -158,6 +158,10 @@
       "review": {
         "title": "Who checks the locations",
         "body": "Volunteers submit them, and Community Cares administrators check the address and contact before publishing. Nothing goes live without a review."
+      },
+      "where": {
+        "title": "Where we are",
+        "body": "Blumenau, Santa Catarina. The project grows with everyone who takes part."
       }
     },
     "values": {
@@ -177,7 +181,7 @@
     "metaTitle": "Testimonials — Community Cares",
     "metaDescription": "People who cook, help and receive tell how Community Cares works.",
     "title": "Testimonials",
-    "lead": "People who cook, help and receive tell how Community Cares works.",
+    "lead": "People who cook, help and receive tell how Community Cares works in Blumenau.",
     "listTitle": "Latest testimonials",
     "form": {
       "title": "Share your experience",
@@ -203,7 +207,7 @@
     "metaDescription": "Sign in with your Google or GitHub account to submit a free food location.",
     "eyebrow": "Sign in",
     "title": "A community that cares.",
-    "body": "A free app that shows where to find food, with locations checked before they go live.",
+    "body": "A free app that shows where to find food in Blumenau, with locations checked before they go live.",
     "pointsLabel": "Why sign in",
     "points": {
       "checked": "Locations checked by administrators",
