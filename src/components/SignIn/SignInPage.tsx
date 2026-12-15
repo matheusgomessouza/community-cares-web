@@ -15,6 +15,9 @@ const POINTS: ReadonlyArray<{ key: string; icon: LucideIcon }> = [
 
 export function SignInPage() {
   const t = useTranslations("SignIn");
+  // Without a client id, the Google script throws "Missing required parameter
+  // client_id" and React removes the whole page, header included.
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-5 py-7 md:px-10 lg:flex-row lg:items-center lg:gap-20 lg:px-20 lg:py-[72px]">
@@ -54,9 +57,11 @@ export function SignInPage() {
         </div>
         <Suspense fallback={<p className="font-sans text-small text-fg-secondary">{t("loading")}</p>}>
           <div className="flex flex-col gap-2.5 pt-1">
-            <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ""}>
-              <GoogleButtonComponent labels={{ idle: t("google"), busy: t("busy"), slow: t("slow") }} />
-            </GoogleOAuthProvider>
+            {googleClientId ? (
+              <GoogleOAuthProvider clientId={googleClientId}>
+                <GoogleButtonComponent labels={{ idle: t("google"), busy: t("busy"), slow: t("slow") }} />
+              </GoogleOAuthProvider>
+            ) : null}
             <GitHubButtonComponent labels={{ idle: t("github"), busy: t("busy"), slow: t("slow") }} />
           </div>
         </Suspense>

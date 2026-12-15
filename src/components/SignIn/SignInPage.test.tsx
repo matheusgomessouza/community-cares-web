@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 
@@ -22,6 +22,23 @@ const wakeApi = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("@/lib/api", () => ({ wakeApi }));
 
 describe("SignInPage", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "client-id.apps.googleusercontent.com");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("shows only GitHub when the Google client id is missing", () => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "");
+    renderWithIntl(<SignInPage />);
+    const card = screen.getByRole("region", { name: "Entrar ou criar conta" });
+    expect(within(card).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Continuar com GitHub",
+    ]);
+  });
+
   it("starts the wake-up of the API when it opens", () => {
     wakeApi.mockClear();
     renderWithIntl(<SignInPage />);
