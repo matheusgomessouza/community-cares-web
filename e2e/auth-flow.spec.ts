@@ -43,6 +43,25 @@ test.describe('Authentication Flow', () => {
     });
   });
 
+  test.describe('Login with a sleeping API', () => {
+    test('shows the busy state and a notice while the API boots', async ({ page }) => {
+      await page.route('**/users/authenticate/github', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 7000));
+        await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+      });
+
+      await page.goto('/?code=fake');
+      await expect(page).toHaveURL(/\/sign-in\?code=fake/);
+
+      const github = page.getByRole('button', { name: 'Signing in…' });
+      await expect(github).toBeDisabled();
+      await expect(page.getByRole('status')).toHaveText(
+        'The server is starting. This can take up to 1 minute.',
+        { timeout: 6500 },
+      );
+    });
+  });
+
   test.describe('Login error layout', () => {
     test('keeps the error below its button and inside the card', async ({ page }) => {
       await page.route('**/users/authenticate/github', (route) =>
