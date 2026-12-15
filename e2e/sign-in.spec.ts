@@ -1,16 +1,19 @@
 import { test, expect } from '@playwright/test';
 
-// Without NEXT_PUBLIC_GOOGLE_CLIENT_ID the Google script fails after it loads
-// and unmounts the page, so these checks run before the script settles and
-// skip axe. Production has the client id.
+// Production has NEXT_PUBLIC_GOOGLE_CLIENT_ID. Without it the page must still
+// render and offer GitHub only; playwright.config.ts passes the same value to
+// the dev server.
+const hasGoogleClientId = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 test.describe('Sign-in page', () => {
   test.use({ locale: 'pt-BR' });
 
-  test('shows the pitch and both provider buttons', async ({ page }) => {
+  test('shows the pitch and the provider buttons', async ({ page }) => {
     await page.goto('/sign-in');
     await expect(page.getByRole('heading', { level: 1, name: 'Comunidade que acolhe.' })).toBeVisible();
     const card = page.getByRole('region', { name: 'Entrar ou criar conta' });
-    await expect(card.getByRole('button', { name: 'Continuar com Google' })).toBeVisible();
+    const google = card.getByRole('button', { name: 'Continuar com Google' });
+    if (hasGoogleClientId) await expect(google).toBeVisible();
+    else await expect(google).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'Continuar com GitHub' })).toBeVisible();
     await expect(page).toHaveTitle('Entrar — Community Cares');
   });
