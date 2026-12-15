@@ -71,5 +71,8 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
+    // A process variable wins over the .env files, so the page under test has
+    // the Google client id only when the test process has it too.
+    env: { NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '' },
   },
 });
