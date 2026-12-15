@@ -68,7 +68,12 @@ describe("TestimonialsPage", () => {
 
   it("leaves out the promises that the code does not keep", () => {
     renderWithIntl(<TestimonialsPage />);
-    expect(screen.queryByText(/Revisamos|primeiro nome|Blumenau/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Revisamos|primeiro nome/i)).not.toBeInTheDocument();
+  });
+
+  it("names the city in the lead", () => {
+    renderWithIntl(<TestimonialsPage />);
+    expect(screen.getByText(/funciona em Blumenau\./)).toBeInTheDocument();
   });
 
   it("has no axe violations", async () => {

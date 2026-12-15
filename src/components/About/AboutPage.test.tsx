@@ -38,9 +38,12 @@ describe("AboutPage", () => {
     ]);
   });
 
-  it("leaves out the claims that no source confirms", () => {
+  it("names the city and leaves out the claim that no source confirms", () => {
     renderWithIntl(<AboutPage />);
-    expect(screen.queryByText(/Blumenau|Santa Catarina|fins lucrativos/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/gratuita em Blumenau/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Onde estamos" })).toBeInTheDocument();
+    expect(screen.getByText(/^Blumenau, Santa Catarina\./)).toBeInTheDocument();
+    expect(screen.queryByText(/fins lucrativos/i)).not.toBeInTheDocument();
   });
 
   it("links to the how it works page", () => {
@@ -55,7 +58,8 @@ describe("AboutPage", () => {
     renderWithIntl(<AboutPage />, { locale: "en" });
     expect(screen.getByRole("heading", { level: 1, name: "About" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See how to submit a location" })).toBeInTheDocument();
-    expect(screen.queryByText(/Blumenau|non-profit/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Where we are" })).toBeInTheDocument();
+    expect(screen.queryByText(/non-profit/i)).not.toBeInTheDocument();
   });
 
   it("has no axe violations", async () => {

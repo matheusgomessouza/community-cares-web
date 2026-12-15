@@ -102,6 +102,13 @@ describe("LandingPage", () => {
     });
   });
 
+  it("names the city and leaves out the claim that no source confirms", () => {
+    renderLanding();
+    expect(screen.getByText("Blumenau · Santa Catarina")).toBeInTheDocument();
+    expect(screen.getByText(/comida de graça em Blumenau\./)).toBeInTheDocument();
+    expect(screen.queryByText(/fins lucrativos/i)).not.toBeInTheDocument();
+  });
+
   it("describes both hero images", () => {
     renderLanding();
     expect(screen.getByAltText(/Tela do app Community Cares/)).toBeInTheDocument();

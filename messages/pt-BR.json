@@ -27,18 +27,18 @@
     }
   },
   "Footer": {
-    "tagline": "Construindo comunidades que acolhem.",
+    "tagline": "Construindo comunidades que acolhem. Blumenau, Santa Catarina.",
     "navigate": "Navegue",
     "participate": "Participe",
     "submit": "Enviar um local",
     "signIn": "Entrar",
-    "legal": "© {year} Community Cares"
+    "legal": "© {year} Community Cares · Blumenau / SC"
   },
   "Landing": {
     "hero": {
-      "eyebrow": "Mapa de comida gratuita",
+      "eyebrow": "Blumenau · Santa Catarina",
       "title": "Comida gratuita perto de quem precisa.",
-      "body": "O Community Cares reúne cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais que servem comida de graça. Voluntários indicam os locais, e administradores conferem cada um antes de publicar.",
+      "body": "O Community Cares reúne cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais que servem comida de graça em Blumenau. Voluntários indicam os locais, e administradores conferem cada um antes de publicar.",
       "primary": "Enviar um local",
       "secondary": "Como funciona",
       "note": "Ver os locais é gratuito.",
@@ -149,7 +149,7 @@
     "metaTitle": "Sobre — Community Cares",
     "metaDescription": "O Community Cares mostra onde encontrar comida gratuita: cozinhas comunitárias, cozinhas solidárias, abrigos e hospitais. Administradores conferem cada local antes de publicar.",
     "title": "Sobre",
-    "lead": "O Community Cares mostra onde encontrar comida gratuita. Sem custo para ninguém.",
+    "lead": "O Community Cares mostra onde encontrar comida gratuita em Blumenau. Sem custo para ninguém.",
     "sections": {
       "what": {
         "title": "O que o app faz",
@@ -158,6 +158,10 @@
       "review": {
         "title": "Quem valida os locais",
         "body": "Voluntários cadastram e administradores do Community Cares conferem endereço e contato antes de publicar. Nada entra no ar sem revisão."
+      },
+      "where": {
+        "title": "Onde estamos",
+        "body": "Blumenau, Santa Catarina. O projeto cresce com quem participa."
       }
     },
     "values": {
@@ -177,7 +181,7 @@
     "metaTitle": "Depoimentos — Community Cares",
     "metaDescription": "Quem cozinha, quem ajuda e quem recebe conta como o Community Cares funciona.",
     "title": "Depoimentos",
-    "lead": "Quem cozinha, quem ajuda e quem recebe conta como o Community Cares funciona.",
+    "lead": "Quem cozinha, quem ajuda e quem recebe conta como o Community Cares funciona em Blumenau.",
     "listTitle": "Depoimentos recentes",
     "form": {
       "title": "Conte sua experiência",
@@ -203,7 +207,7 @@
     "metaDescription": "Entre com sua conta Google ou GitHub para enviar um local de comida gratuita.",
     "eyebrow": "Entrar",
     "title": "Comunidade que acolhe.",
-    "body": "Um app gratuito que mostra onde encontrar comida, com locais conferidos antes de publicar.",
+    "body": "Um app gratuito que mostra onde encontrar comida em Blumenau, com locais conferidos antes de publicar.",
     "pointsLabel": "Por que entrar",
     "points": {
       "checked": "Locais conferidos por administradores",

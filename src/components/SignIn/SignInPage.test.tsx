@@ -49,9 +49,10 @@ describe("SignInPage", () => {
     expect(within(screen.getByRole("list", { name: "Por que entrar" })).getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("leaves out the claims that no source confirms", () => {
+  it("names the city and leaves out the claims that no source confirms", () => {
     renderWithIntl(<SignInPage />);
-    expect(screen.queryByText(/Blumenau|5 minutos|horário|voluntários da cidade/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/onde encontrar comida em Blumenau/)).toBeInTheDocument();
+    expect(screen.queryByText(/5 minutos|horário|voluntários da cidade/i)).not.toBeInTheDocument();
   });
 
   it("renders the English text", () => {
