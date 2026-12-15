@@ -207,6 +207,7 @@ describe("GoogleButtonComponent", () => {
         void onSuccessHandler?.({ code: "auth-code" });
       });
       expect(screen.getByRole("button")).toHaveTextContent("Autenticando…");
+      expect(screen.getByRole("button")).toBeDisabled();
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
       act(() => {

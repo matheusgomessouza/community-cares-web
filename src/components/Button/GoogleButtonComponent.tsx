@@ -70,6 +70,7 @@ export function GoogleButtonComponent({
       <button
         className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
         type="button"
+        disabled={isAuthenticating}
         onClick={() => handleLogin()}
       >
         {isAuthenticating ? (
