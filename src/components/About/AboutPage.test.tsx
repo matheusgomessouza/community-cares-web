@@ -59,6 +59,7 @@ describe("AboutPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "About" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See how to submit a location" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Where we are" })).toBeInTheDocument();
+    expect(screen.getByText(/^Blumenau, Santa Catarina\. The project grows/)).toBeInTheDocument();
     expect(screen.queryByText(/non-profit/i)).not.toBeInTheDocument();
   });
 
