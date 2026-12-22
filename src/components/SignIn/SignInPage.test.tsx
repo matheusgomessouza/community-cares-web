@@ -21,6 +21,14 @@ const wakeApi = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock("@/lib/api", () => ({ wakeApi }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, locale, children, ...rest }: any) => (
+    <a href={locale ? `/${locale}${href}` : href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
 describe("SignInPage", () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "client-id.apps.googleusercontent.com");
@@ -70,6 +78,13 @@ describe("SignInPage", () => {
     renderWithIntl(<SignInPage />);
     expect(screen.getByText(/onde encontrar comida em Blumenau/)).toBeInTheDocument();
     expect(screen.queryByText(/5 minutos|horário|voluntários da cidade/i)).not.toBeInTheDocument();
+  });
+
+  it("links the terms of use and the privacy policy in the legal sentence", () => {
+    renderWithIntl(<SignInPage />);
+    expect(screen.getByRole("link", { name: "termos de uso" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "política de privacidade" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByText(/Ao entrar, você aceita os/)).toBeInTheDocument();
   });
 
   it("renders the English text", () => {
