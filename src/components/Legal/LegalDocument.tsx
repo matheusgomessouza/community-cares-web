@@ -41,7 +41,7 @@ const components: Components = {
         {children}
       </Link>
     ) : (
-      <a href={href} className={`break-all text-action underline underline-offset-2 ${focusRing}`}>
+      <a href={href} className={`[overflow-wrap:anywhere] text-action underline underline-offset-2 ${focusRing}`}>
         {children}
       </a>
     ),

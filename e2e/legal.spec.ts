@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 
+// The dev server compiles a route on its first visit, which can pass the 5 s default.
+const firstVisit = { timeout: 15_000 };
+
 const axePath = path.join(__dirname, '..', 'node_modules', 'axe-core', 'axe.min.js');
 
 async function axeViolations(page: Page) {
@@ -21,21 +24,21 @@ test.describe('Legal pages', () => {
     const legal = page.getByRole('contentinfo').getByRole('navigation', { name: 'Documentos legais' });
 
     await legal.getByRole('link', { name: 'Privacidade' }).click();
-    await expect(page).toHaveURL('/privacy');
+    await expect(page).toHaveURL('/privacy', firstVisit);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Política de Privacidade do Community Cares' }),
     ).toBeVisible();
     await expect(page).toHaveTitle('Política de Privacidade — Community Cares');
 
     await legal.getByRole('link', { name: 'Termos' }).click();
-    await expect(page).toHaveURL('/terms');
+    await expect(page).toHaveURL('/terms', firstVisit);
     await expect(page.getByRole('heading', { level: 1, name: 'Termos de Uso do Community Cares' })).toBeVisible();
   });
 
   test('keeps the locale on the link from the terms to the policy', async ({ page }) => {
     await page.goto('/en/terms');
     await page.getByRole('main').getByRole('link', { name: 'Privacy Policy' }).click();
-    await expect(page).toHaveURL('/en/privacy');
+    await expect(page).toHaveURL('/en/privacy', firstVisit);
     await expect(page.getByRole('heading', { level: 1, name: 'Community Cares Privacy Policy' })).toBeVisible();
   });
 
@@ -43,6 +46,21 @@ test.describe('Legal pages', () => {
     test(`has no axe violations on ${route}`, async ({ page }) => {
       await page.goto(route);
       expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+
+  // break-all split the e-mail as "…@outloo" / "k.com" at 1440 px even
+  // though the whole address fits on the next line.
+  for (const route of ['/privacy', '/en/terms']) {
+    test(`keeps the contact e-mail whole on ${route} at 1440 px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(route);
+      const lines = await page
+        .getByRole('main')
+        .getByRole('link', { name: 'matheuscoworking@outlook.com' })
+        .first()
+        .evaluate((link) => link.getClientRects().length);
+      expect(lines).toBe(1);
     });
   }
 
