@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 
 import { SiteFooter } from "./SiteFooter";
 import { AuthProvider } from "./AuthProvider";
@@ -29,6 +29,20 @@ function renderFooter(locale?: "en") {
 describe("SiteFooter", () => {
   beforeEach(() => {
     vi.mocked(api.get).mockRejectedValue(new Error("401"));
+  });
+
+  it("links the privacy policy and the terms in the legal line", () => {
+    renderFooter();
+    const legal = screen.getByRole("navigation", { name: "Documentos legais" });
+    expect(within(legal).getByRole("link", { name: "Privacidade" })).toHaveAttribute("href", "/privacy");
+    expect(within(legal).getByRole("link", { name: "Termos" })).toHaveAttribute("href", "/terms");
+  });
+
+  it("names the legal links in English", () => {
+    renderFooter("en");
+    const legal = screen.getByRole("navigation", { name: "Legal documents" });
+    expect(within(legal).getByRole("link", { name: "Privacy" })).toBeInTheDocument();
+    expect(within(legal).getByRole("link", { name: "Terms" })).toBeInTheDocument();
   });
 
   it("names the city and leaves out the claim that no source confirms", () => {

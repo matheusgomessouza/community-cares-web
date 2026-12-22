@@ -6,12 +6,16 @@ import { BadgeCheck, MapPin, Smartphone, type LucideIcon } from "lucide-react";
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
 import { GoogleButtonComponent } from "@/components/Button/GoogleButtonComponent";
 import { WakeApi } from "@/components/SignIn/WakeApi";
+import { Link } from "@/i18n/navigation";
 
 const POINTS: ReadonlyArray<{ key: string; icon: LucideIcon }> = [
   { key: "checked", icon: BadgeCheck },
   { key: "contact", icon: MapPin },
   { key: "phone", icon: Smartphone },
 ];
+
+const legalLinkClass =
+  "rounded-sm text-action underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus";
 
 export function SignInPage() {
   const t = useTranslations("SignIn");
@@ -66,7 +70,18 @@ export function SignInPage() {
           </div>
         </Suspense>
         <p className="border-t border-line pt-4 font-sans text-caption text-fg-secondary">
-          {t("legal")}
+          {t.rich("legal", {
+            terms: (chunks) => (
+              <Link href="/terms" className={legalLinkClass}>
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" className={legalLinkClass}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </section>
     </div>

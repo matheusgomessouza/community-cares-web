@@ -32,7 +32,10 @@
     "participate": "Get involved",
     "submit": "Submit a location",
     "signIn": "Sign in",
-    "legal": "© {year} Community Cares · Blumenau / SC"
+    "legal": "© {year} Community Cares · Blumenau / SC",
+    "legalNav": "Legal documents",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "Landing": {
     "hero": {
@@ -223,7 +226,7 @@
     "busy": "Signing in…",
     "slow": "The server is starting. This can take up to 1 minute.",
     "loading": "Loading…",
-    "legal": "By signing in, you accept the terms of use and the privacy policy."
+    "legal": "By signing in, you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
   },
   "Location": {
     "metaTitle": "Submit a location — Community Cares",
@@ -291,6 +294,16 @@
           "body": "The location shows up in the app for everyone."
         }
       }
+    }
+  },
+  "Legal": {
+    "privacy": {
+      "metaTitle": "Privacy Policy — Community Cares",
+      "metaDescription": "Which personal data Community Cares processes, why, with whom it is shared and how you use your rights under the LGPD."
+    },
+    "terms": {
+      "metaTitle": "Terms of Use — Community Cares",
+      "metaDescription": "The rules for using the Community Cares app and website: account, achievements, ranking, place suggestions and liability."
     }
   }
 }

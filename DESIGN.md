@@ -114,7 +114,8 @@ Shared components are in `src/components/Site`.
 | Component | Rule |
 |---|---|
 | `SiteHeader` | 56 px on mobile, 64 px from `lg`. Sticky. Signed out: navigation, language switcher, "Enviar local". Signed in: also the account menu. |
-| `SiteFooter` | Inverse surface. Navigation links, the language links and the legal line. |
+| `SiteFooter` | Inverse surface. Navigation links, the language links and the legal line. The legal line has the "Privacidade" and "Termos" links. |
+| `LegalDocument` | Renders a legal text from `content/legal`. Column of 760 px at most, centered in the page width. The text `h1` uses the hero heading style. Sections use `h2` (`text-h3`) and `h3` (`text-h4`). Body and lists use `text-body`; tables use `text-small` with a `line` border under each row; table cells hyphenate long words so that a table fits 320 px without horizontal scroll. Links are underlined in `action`. |
 | `LanguageSwitcher` | One link per locale. The current locale has `aria-current="true"`. Each link has the `lang` attribute of its language. |
 | `SubmitLocationLink` | Goes to `/location` with a session and to `/sign-in` without one. Use it for every "Enviar um local" action. |
 | `buttonClasses` | `primary` and `secondary`. Height 44 px (`md`) or 40 px (`sm`). Use `{ onAction: true }` on an `action` background so that the focus ring stays visible. |
@@ -148,6 +149,9 @@ Shared components are in `src/components/Site`.
   the `NEXT_LOCALE` cookie keeps the choice of the language switcher.
 - Every visible text is in `messages/pt-BR.json` and `messages/en.json`. Both
   files have the same keys; `src/i18n/messages.test.ts` checks this.
+- Exception: the privacy policy and the terms of use are Markdown files in
+  `content/legal/<locale>/`, copied from the SOT. `content/legal/README.md`
+  explains the copy. The page title and description stay in the messages.
 - Use `Link`, `usePathname` and `useRouter` from `@/i18n/navigation`, so that
   links keep the locale.
 - Pages that still use the old layout show English text in both locales until
@@ -158,11 +162,14 @@ Shared components are in `src/components/Site`.
 - Write only facts that the code or the SOT confirms. The design file had
   claims that nobody confirmed. The code leaves them out:
   - the city (Blumenau, Santa Catarina);
-  - "volunteer project, non-profit";
+  - "volunteer project". The SOT confirms "non-profit" since 2026-12-19
+    (ADR-002), and the legal texts state it;
   - the testimonials, which are invented in the design file and Lorem Ipsum
     in the code.
 - The About page replaces "Made by local volunteers" with "Locations sent by
   volunteers". The code confirms only that volunteers submit the locations.
+- The sign-in sentence links "termos de uso" to `/terms` and "política de
+  privacidade" to `/privacy`.
 - The 4 location types come from the location form: community kitchen,
   solidarity kitchen, shelter and hospital.
 - Show a testimonial only after a person gave it and an administrator

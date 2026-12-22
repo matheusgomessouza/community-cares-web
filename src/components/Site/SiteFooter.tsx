@@ -11,6 +11,9 @@ import { SubmitLocationLink } from "./SubmitLocationLink";
 const linkClass =
   "flex min-h-10 items-center self-start rounded-sm font-sans md:min-h-0 text-small text-neutral-200 transition-colors duration-fast hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300";
 
+const legalLinkClass =
+  "flex min-h-10 items-center rounded-sm font-sans text-caption text-neutral-300 transition-colors duration-fast hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 md:min-h-0";
+
 function LanguageLinks() {
   const t = useTranslations("Language");
   const locale = useLocale();
@@ -102,9 +105,19 @@ export function SiteFooter() {
         <div className="h-px bg-white/15" />
 
         <div className="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-10 lg:px-16">
-          <p className="font-sans text-caption text-neutral-400">
-            {t("legal", { year })}
-          </p>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+            <p className="font-sans text-caption text-neutral-400">
+              {t("legal", { year })}
+            </p>
+            <nav aria-label={t("legalNav")} className="flex items-center gap-4">
+              <Link href="/privacy" className={legalLinkClass}>
+                {t("privacy")}
+              </Link>
+              <Link href="/terms" className={legalLinkClass}>
+                {t("terms")}
+              </Link>
+            </nav>
+          </div>
           <LanguageLinks />
         </div>
       </div>
