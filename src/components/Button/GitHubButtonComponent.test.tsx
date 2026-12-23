@@ -5,7 +5,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
 import api from "@/lib/api";
-import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
+import { PENDING_SIGN_OUT_KEY, clearPendingSignOut } from "@/lib/pendingSignOut";
 
 // Mocks must be defined before importing the component under test
 const pushMock = vi.fn();
@@ -43,6 +43,7 @@ describe("Authorization component", () => {
     process.env.NEXT_PUBLIC_API = "https://api.example.com";
     window.sessionStorage.clear();
     window.localStorage.clear();
+    clearPendingSignOut();
   });
 
   test("stays disabled and does not leave for GitHub before the 18+ confirmation", async () => {

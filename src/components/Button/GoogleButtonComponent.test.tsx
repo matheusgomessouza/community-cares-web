@@ -8,7 +8,7 @@ import {
   act,
 } from "@testing-library/react";
 import api from "@/lib/api";
-import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
+import { PENDING_SIGN_OUT_KEY, clearPendingSignOut } from "@/lib/pendingSignOut";
 import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GoogleButtonComponent } from "./GoogleButtonComponent";
 
@@ -46,6 +46,7 @@ describe("GoogleButtonComponent", () => {
     process.env.NEXT_PUBLIC_API = "http://api.test";
     sessionStorage.clear();
     localStorage.clear();
+    clearPendingSignOut();
   });
 
   it("stays disabled and opens no Google window before the 18+ confirmation", () => {

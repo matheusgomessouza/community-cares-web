@@ -62,7 +62,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     api
       .get("/auth/me")
       .then(({ data }) => {
-        if (!mounted) return;
+        // A sign-out that starts while /auth/me is in flight already set the
+        // signed-out state, and the late answer must not undo it.
+        if (!mounted || hasPendingSignOut()) return;
         if (data && (data.name || data.avatar_url || data.provider)) {
           setUser({
             name: data.name ?? "",

@@ -4,7 +4,7 @@ import { axe } from "jest-axe";
 
 import ClientLayout from "./ClientLayout";
 import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
-import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
+import { PENDING_SIGN_OUT_KEY, clearPendingSignOut } from "@/lib/pendingSignOut";
 import { SIGN_OUT_WAIT_MS } from "@/components/Site/AuthProvider";
 import { usePathname } from "next/navigation";
 import { renderWithIntl } from "@/test/intl";
@@ -56,6 +56,7 @@ describe("ClientLayout", () => {
     vi.mocked(api.get).mockRejectedValue(new Error("401"));
     vi.mocked(api.post).mockResolvedValue({ data: {} });
     window.localStorage.clear();
+    clearPendingSignOut();
     delete (window as any).location;
     (window as any).location = { href: "" };
   });
@@ -265,7 +266,8 @@ describe("ClientLayout", () => {
     });
 
     it("leaves the page when the sign-out request does not answer", async () => {
-      vi.mocked(api.post).mockReturnValue(new Promise(() => {}));
+      let fail: (error: Error) => void = () => {};
+      vi.mocked(api.post).mockReturnValue(new Promise((_, reject) => (fail = reject)));
       await openAccountMenu();
       vi.useFakeTimers();
       try {
@@ -274,10 +276,46 @@ describe("ClientLayout", () => {
         expect(window.location.href).toBe("");
         await act(() => vi.advanceTimersByTimeAsync(1));
         expect(window.location.href).toBe("/");
+        expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBe("1");
       } finally {
         vi.useRealTimers();
+        // The request is shared by every caller in this module. A request
+        // that never settles would answer the next tests.
+        await act(async () => fail(new Error("timeout")));
       }
-      expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBe("1");
+    });
+
+    it("sends the sign-out when the browser blocks the storage", async () => {
+      await openAccountMenu();
+      const spies = (["getItem", "setItem", "removeItem"] as const).map((method) =>
+        vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+          throw new Error("blocked");
+        }),
+      );
+      try {
+        fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+        await waitFor(() => expect(window.location.href).toBe("/"));
+        expect(api.post).toHaveBeenCalledWith("/auth/logout", undefined, { timeout: AUTH_TIMEOUT_MS });
+      } finally {
+        spies.forEach((spy) => spy.mockRestore());
+      }
+    });
+
+    it("keeps the signed-out state when /auth/me answers after a sign-out in another tab", async () => {
+      let answer: (value: unknown) => void = () => {};
+      vi.mocked(api.get).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      renderLayout();
+      await waitFor(() => expect(api.get).toHaveBeenCalledWith("/auth/me"));
+
+      window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+      act(() => {
+        window.dispatchEvent(new StorageEvent("storage", { key: PENDING_SIGN_OUT_KEY, newValue: "1" }));
+      });
+      await act(async () => {
+        answer({ data: signedIn });
+      });
+
+      expect(screen.queryByRole("button", { name: "Menu da conta" })).not.toBeInTheDocument();
     });
 
     it("signs out this tab when another tab starts a sign-out", async () => {

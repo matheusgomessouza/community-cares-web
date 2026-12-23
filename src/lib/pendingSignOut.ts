@@ -7,8 +7,12 @@ import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
 export const PENDING_SIGN_OUT_KEY = "cc_pending_sign_out";
 
 let inFlight: Promise<boolean> | null = null;
+// A browser that blocks storage keeps no mark, and the request would never
+// leave. This copy keeps the mark for the current page.
+let pendingInPage = false;
 
 export function hasPendingSignOut() {
+  if (pendingInPage) return true;
   try {
     return window.localStorage.getItem(PENDING_SIGN_OUT_KEY) === "1";
   } catch {
@@ -17,6 +21,7 @@ export function hasPendingSignOut() {
 }
 
 export function markSignOutPending() {
+  pendingInPage = true;
   try {
     window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
   } catch {
@@ -25,6 +30,7 @@ export function markSignOutPending() {
 }
 
 export function clearPendingSignOut() {
+  pendingInPage = false;
   try {
     window.localStorage.removeItem(PENDING_SIGN_OUT_KEY);
   } catch {

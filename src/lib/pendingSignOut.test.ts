@@ -20,6 +20,7 @@ describe("pendingSignOut", () => {
   beforeEach(() => {
     post.mockReset();
     window.localStorage.clear();
+    clearPendingSignOut();
   });
 
   it("sends nothing when no sign-out is pending", async () => {
@@ -66,24 +67,44 @@ describe("pendingSignOut", () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it("still sends the sign-out when the browser blocks the storage", async () => {
+    post.mockResolvedValue({ status: 200 });
+    const spies = blockStorage();
+    try {
+      markSignOutPending();
+
+      await expect(finishPendingSignOut()).resolves.toBe(true);
+
+      expect(post).toHaveBeenCalledWith("/auth/logout", undefined, { timeout: 90_000 });
+      expect(hasPendingSignOut()).toBe(false);
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+    }
+  });
+
   it("works without throwing when the browser blocks the storage", () => {
-    const spies = [
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-        throw new Error("blocked");
-      }),
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-        throw new Error("blocked");
-      }),
-      vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
-        throw new Error("blocked");
-      }),
-    ];
+    const spies = blockStorage();
     try {
       expect(() => markSignOutPending()).not.toThrow();
-      expect(hasPendingSignOut()).toBe(false);
+      expect(hasPendingSignOut()).toBe(true);
       expect(() => clearPendingSignOut()).not.toThrow();
+      expect(hasPendingSignOut()).toBe(false);
     } finally {
       spies.forEach((spy) => spy.mockRestore());
     }
   });
 });
+
+function blockStorage() {
+  return [
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    }),
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    }),
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("blocked");
+    }),
+  ];
+}

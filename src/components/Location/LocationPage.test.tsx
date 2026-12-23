@@ -7,7 +7,7 @@ import { LocationPage as Location } from './LocationPage';
 import { renderWithIntl } from '@/test/intl';
 import { axe } from 'jest-axe';
 import api from '@/lib/api';
-import { PENDING_SIGN_OUT_KEY } from '@/lib/pendingSignOut';
+import { PENDING_SIGN_OUT_KEY, clearPendingSignOut } from '@/lib/pendingSignOut';
 import { storageService } from '@/services/StorageService';
 
 // Mock dependencies
@@ -78,6 +78,7 @@ describe('Location Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    clearPendingSignOut();
   });
 
   afterEach(() => {
