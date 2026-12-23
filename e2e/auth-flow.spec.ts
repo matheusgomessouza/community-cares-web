@@ -96,25 +96,39 @@ test.describe('Authentication Flow', () => {
   });
 
   test.describe('Google script and the GitHub return', () => {
-    // GoogleOAuthProvider adds accounts.google.com/gsi/client to the page.
-    // The stub records the page URL and the PKCE verifier at the moment the
-    // browser asks for the script.
+    // GoogleOAuthProvider adds accounts.google.com/gsi/client with
+    // document.body.appendChild in an effect. The hook records the page URL
+    // and the PKCE verifier at that moment, in the same task, so a cleanup
+    // that runs later in the same commit cannot hide a load. React runs the
+    // effect twice in development, so each test checks every insertion.
     async function watchGoogleScript(page: Page) {
-      const loads: { url: string; verifier: string | null }[] = [];
-      await page.route('https://accounts.google.com/gsi/client*', async (route) => {
-        loads.push({
-          url: page.url(),
-          verifier: await page.evaluate(() => sessionStorage.getItem('github_code_verifier')),
-        });
-        await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+      await page.route('https://accounts.google.com/gsi/client*', (route) =>
+        route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
+      );
+      await page.addInitScript(() => {
+        const w = window as unknown as { __googleScriptLoads: { url: string; verifier: string | null }[] };
+        w.__googleScriptLoads = [];
+        const append = Node.prototype.appendChild;
+        Node.prototype.appendChild = function <T extends Node>(this: Node, child: T): T {
+          if (child instanceof HTMLScriptElement && child.src.includes('accounts.google.com/gsi/client')) {
+            w.__googleScriptLoads.push({
+              url: location.href,
+              verifier: sessionStorage.getItem('github_code_verifier'),
+            });
+          }
+          return append.call(this, child) as T;
+        };
       });
-      return loads;
+      return () =>
+        page.evaluate(
+          () => (window as unknown as { __googleScriptLoads: { url: string; verifier: string | null }[] }).__googleScriptLoads,
+        );
     }
 
     test('loads the Google script on a plain visit', async ({ page }) => {
       const loads = await watchGoogleScript(page);
       await page.goto('/sign-in');
-      await expect.poll(() => loads.length).toBe(1);
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
     });
 
     test('loads no Google script while the GitHub code is on the page', async ({ page }) => {
@@ -131,14 +145,15 @@ test.describe('Authentication Flow', () => {
       await page.goto('/?code=fake');
       await expect(page.getByRole('button', { name: 'Signing in…' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
-      await page.waitForTimeout(1000);
-      expect(loads).toEqual([]);
+      expect(await loads()).toEqual([]);
 
       answer();
       await expect(page).toHaveURL(/\/sign-in$/);
-      await expect.poll(() => loads.length).toBe(1);
-      expect(loads[0].url).not.toContain('code=');
-      expect(loads[0].verifier).toBeNull();
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      for (const load of await loads()) {
+        expect(load.url).not.toContain('code=');
+        expect(load.verifier).toBeNull();
+      }
     });
 
     test('loads the Google script only after it clears a GitHub error return', async ({ page }) => {
@@ -147,9 +162,11 @@ test.describe('Authentication Flow', () => {
 
       await page.goto('/?error=access_denied&error_description=The+user+denied');
       await expect(page).toHaveURL(/\/sign-in$/);
-      await expect.poll(() => loads.length).toBe(1);
-      expect(loads[0].url).not.toContain('error=');
-      expect(loads[0].verifier).toBeNull();
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      for (const load of await loads()) {
+        expect(load.url).not.toContain('error=');
+        expect(load.verifier).toBeNull();
+      }
     });
   });
 
