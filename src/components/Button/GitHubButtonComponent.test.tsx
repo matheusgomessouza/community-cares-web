@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
   useSearchParams: () => ({
     get: (name: string) => searchParams.get(name),
+    has: (name: string) => searchParams.has(name),
   }),
 }));
 
@@ -43,6 +44,7 @@ describe("Authorization component", () => {
     process.env.NEXT_PUBLIC_API = "https://api.example.com";
     window.sessionStorage.clear();
     window.localStorage.clear();
+    window.history.replaceState({}, "", "/");
     clearPendingSignOut();
   });
 
@@ -238,6 +240,122 @@ describe("Authorization component", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  describe("closing the GitHub return before the page loads Google", () => {
+    // The page loads the Google script when onReturnClosed runs, so the tab
+    // must hold no code and no verifier at that moment.
+    function watchReturnClosed() {
+      const seen: { verifier: string | null; adult: string | null; url: string }[] = [];
+      const onReturnClosed = vi.fn(() => {
+        seen.push({
+          verifier: sessionStorage.getItem("github_code_verifier"),
+          adult: sessionStorage.getItem("github_adult_text_version"),
+          url: window.location.href,
+        });
+      });
+      return { onReturnClosed, seen };
+    }
+
+    test("after a failed exchange", async () => {
+      window.history.replaceState({}, "", "/sign-in?code=abc123");
+      searchParams = new URLSearchParams("code=abc123");
+      confirmAdultInThisTab();
+      sessionStorage.setItem("github_code_verifier", "verifier-123");
+      mockedApi.post.mockRejectedValue(new Error("Request failed with status code 500"));
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const { onReturnClosed, seen } = watchReturnClosed();
+        render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+        await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+        expect(mockedApi.post).toHaveBeenCalled();
+        expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    test("after a code that arrives without the 18+ confirmation", async () => {
+      window.history.replaceState({}, "", "/sign-in?code=abc123");
+      searchParams = new URLSearchParams("code=abc123");
+      sessionStorage.setItem("github_code_verifier", "verifier-123");
+      const { onReturnClosed, seen } = watchReturnClosed();
+
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+      await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+      expect(mockedApi.post).not.toHaveBeenCalled();
+      expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+    });
+
+    test("after GitHub returns an error", async () => {
+      window.history.replaceState({}, "", "/sign-in?error=access_denied&error_description=The+user+denied");
+      searchParams = new URLSearchParams("error=access_denied&error_description=The+user+denied");
+      confirmAdultInThisTab();
+      sessionStorage.setItem("github_code_verifier", "verifier-123");
+      const { onReturnClosed, seen } = watchReturnClosed();
+
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+      await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+      expect(mockedApi.post).not.toHaveBeenCalled();
+      expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+    });
+
+    test("after a return with an empty code", async () => {
+      window.history.replaceState({}, "", "/sign-in?code=");
+      searchParams = new URLSearchParams("code=");
+      sessionStorage.setItem("github_code_verifier", "verifier-123");
+      const { onReturnClosed, seen } = watchReturnClosed();
+
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+      await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+      expect(mockedApi.post).not.toHaveBeenCalled();
+      expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+    });
+
+    test("when the browser blocks sessionStorage", async () => {
+      window.history.replaceState({}, "", "/sign-in?error=access_denied");
+      searchParams = new URLSearchParams("error=access_denied");
+      const blocked = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      });
+      try {
+        const urls: string[] = [];
+        const onReturnClosed = vi.fn(() => {
+          urls.push(window.location.href);
+        });
+        render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+        await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+        expect(blocked).toHaveBeenCalled();
+        expect(urls).toEqual(["http://localhost:3000/sign-in"]);
+      } finally {
+        blocked.mockRestore();
+      }
+    });
+
+    test("not after a successful sign-in, because the page leaves for /location", async () => {
+      window.history.replaceState({}, "", "/sign-in?code=abc123");
+      searchParams = new URLSearchParams("code=abc123");
+      confirmAdultInThisTab();
+      mockedApi.post.mockResolvedValue({ status: 200, data: {} });
+      mockedApi.get.mockResolvedValue({ status: 200 });
+      const { onReturnClosed } = watchReturnClosed();
+
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+      await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/location"));
+      expect(onReturnClosed).not.toHaveBeenCalled();
+    });
+
+    test("not on a plain visit", () => {
+      const { onReturnClosed } = watchReturnClosed();
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+      expect(onReturnClosed).not.toHaveBeenCalled();
+    });
   });
 
   test("shows error message when authentication request fails", async () => {

@@ -48,8 +48,9 @@ test.describe('Authentication Flow', () => {
       });
 
       await page.goto('/?code=fake');
-      await expect(page).toHaveURL(/\/sign-in\?code=fake/);
       await expect(page.getByText('Confirm that you are 18 or older, then try again.')).toBeVisible();
+      // The button removes the code from the URL after the return.
+      await expect(page).toHaveURL(/\/sign-in$/);
       expect(exchanged).toBe(false);
     });
   });
@@ -91,6 +92,91 @@ test.describe('Authentication Flow', () => {
       await page.reload();
       await expect.poll(pendingMark).toBeNull();
       await expect(accountMenu).toHaveCount(0);
+    });
+  });
+
+  test.describe('Google script and the GitHub return', () => {
+    // GoogleOAuthProvider adds accounts.google.com/gsi/client with
+    // document.body.appendChild in an effect. The hook records the page URL
+    // and the PKCE verifier at that moment, in the same task, so a cleanup
+    // that runs later in the same commit cannot hide a load. React runs the
+    // effect twice in development, so each test checks every insertion.
+    async function watchGoogleScript(page: Page) {
+      await page.route('https://accounts.google.com/gsi/client*', (route) =>
+        route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
+      );
+      await page.addInitScript(() => {
+        const w = window as unknown as { __googleScriptLoads: { url: string; verifier: string | null }[] };
+        w.__googleScriptLoads = [];
+        const append = Node.prototype.appendChild;
+        Node.prototype.appendChild = function <T extends Node>(this: Node, child: T): T {
+          if (child instanceof HTMLScriptElement && child.src.includes('accounts.google.com/gsi/client')) {
+            w.__googleScriptLoads.push({
+              url: location.href,
+              verifier: sessionStorage.getItem('github_code_verifier'),
+            });
+          }
+          return append.call(this, child) as T;
+        };
+      });
+      return () =>
+        page.evaluate(
+          () => (window as unknown as { __googleScriptLoads: { url: string; verifier: string | null }[] }).__googleScriptLoads,
+        );
+    }
+
+    test('loads the Google script on a plain visit', async ({ page }) => {
+      const loads = await watchGoogleScript(page);
+      await page.goto('/sign-in');
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+    });
+
+    test('loads no Google script while the GitHub code is on the page', async ({ page }) => {
+      const loads = await watchGoogleScript(page);
+      let answer: () => void = () => {};
+      const exchangeDone = new Promise<void>((resolve) => (answer = resolve));
+      await page.route('**/users/authenticate/github', async (route) => {
+        await exchangeDone;
+        await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+      });
+      await confirmAdultBeforeGithubReturn(page);
+      await page.addInitScript(() => sessionStorage.setItem('github_code_verifier', 'e2e-verifier'));
+
+      await page.goto('/?code=fake');
+      await expect(page.getByRole('button', { name: 'Signing in…' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
+      expect(await loads()).toEqual([]);
+
+      answer();
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      for (const load of await loads()) {
+        expect(load.url).not.toContain('code=');
+        expect(load.verifier).toBeNull();
+      }
+    });
+
+    test('enables Google after a GitHub return with an empty code', async ({ page }) => {
+      const loads = await watchGoogleScript(page);
+
+      await page.goto('/?code=');
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      await page.getByRole('checkbox', { name: 'I confirm that I am 18 or older' }).check();
+      await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+    });
+
+    test('loads the Google script only after it clears a GitHub error return', async ({ page }) => {
+      const loads = await watchGoogleScript(page);
+      await page.addInitScript(() => sessionStorage.setItem('github_code_verifier', 'e2e-verifier'));
+
+      await page.goto('/?error=access_denied&error_description=The+user+denied');
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      for (const load of await loads()) {
+        expect(load.url).not.toContain('error=');
+        expect(load.verifier).toBeNull();
+      }
     });
   });
 
@@ -139,7 +225,7 @@ test.describe('Authentication Flow', () => {
       // to the sign-in page.
       await confirmAdultBeforeGithubReturn(page);
       await page.goto('/?code=fake');
-      await expect(page).toHaveURL(/\/sign-in\?code=fake/);
+      await expect(page).toHaveURL(/\/sign-in(\?code=fake)?$/);
 
       const error = page.getByText(
         'Erro na autenticação. Verifique e tente novamente.',
