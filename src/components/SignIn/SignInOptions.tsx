@@ -1,17 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
-import { GoogleButtonComponent } from "@/components/Button/GoogleButtonComponent";
+import { DisabledGoogleButton, GoogleButtonComponent } from "@/components/Button/GoogleButtonComponent";
 
 export function SignInOptions({ googleClientId }: { googleClientId?: string }) {
   const t = useTranslations("SignIn");
   // ADR-002: the service is for adults. The box starts unchecked on every
   // visit, as in the app.
   const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const params = useSearchParams();
+  // GitHub sends the sign-in back to this page with ?code= or ?error=, and
+  // the tab keeps the PKCE verifier in sessionStorage. GoogleOAuthProvider
+  // loads the Google script on mount, and that script can read both. The
+  // provider waits until the GitHub button removes them. A load on click is
+  // not possible: Google opens a popup, and browsers block a popup that
+  // opens after an async script load.
+  const [githubReturnOpen, setGithubReturnOpen] = useState(
+    () => Boolean(params?.has("code") || params?.has("error")),
+  );
+  const onGithubReturnClosed = useCallback(() => setGithubReturnOpen(false), []);
   const labels = { busy: t("busy"), slow: t("slow") };
 
   return (
@@ -26,7 +38,8 @@ export function SignInOptions({ googleClientId }: { googleClientId?: string }) {
         {t("adultConfirm")}
       </label>
       <div className="flex flex-col gap-2.5">
-        {googleClientId ? (
+        {googleClientId && githubReturnOpen ? <DisabledGoogleButton label={t("google")} /> : null}
+        {googleClientId && !githubReturnOpen ? (
           <GoogleOAuthProvider clientId={googleClientId}>
             <GoogleButtonComponent adultConfirmed={adultConfirmed} labels={{ idle: t("google"), ...labels }} />
           </GoogleOAuthProvider>
@@ -34,6 +47,7 @@ export function SignInOptions({ googleClientId }: { googleClientId?: string }) {
         <GitHubButtonComponent
           adultConfirmed={adultConfirmed}
           labels={{ idle: t("github"), ...labels, adultMissing: t("adultMissing") }}
+          onReturnClosed={onGithubReturnClosed}
         />
       </div>
     </div>

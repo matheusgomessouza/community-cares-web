@@ -10,6 +10,7 @@ import { providerButtonClasses } from "@/components/Button/providerButtonClasses
 import { useSlowNotice } from "@/components/Button/useSlowNotice";
 import { ADULT_TEXT_VERSION } from "@/lib/legal";
 import { clearPendingSignOut, finishPendingSignOut } from "@/lib/pendingSignOut";
+import { withoutOAuthParams } from "@/lib/telemetryUrl";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_SCOPES = "read:user user:email";
@@ -38,6 +39,15 @@ function generateRandomString(length = 64) {
 
 type ButtonLabels = { idle: string; busy: string; slow: string; adultMissing: string };
 
+// Removes what a GitHub return leaves in the tab: the code in the URL, the
+// PKCE verifier and the 18+ confirmation. The sign-in page loads the Google
+// script only after this, so that script cannot read them.
+function closeGithubReturn() {
+  sessionStorage.removeItem("github_code_verifier");
+  sessionStorage.removeItem(ADULT_CONFIRMATION_KEY);
+  window.history.replaceState({}, document.title, withoutOAuthParams(window.location.href));
+}
+
 export function GitHubButtonComponent({
   adultConfirmed = false,
   labels = {
@@ -46,9 +56,11 @@ export function GitHubButtonComponent({
     slow: "The server is starting. This can take up to 1 minute.",
     adultMissing: "Confirm that you are 18 or older, then try again.",
   },
+  onReturnClosed,
 }: {
   adultConfirmed?: boolean;
   labels?: ButtonLabels;
+  onReturnClosed?: () => void;
 }) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [errorOnRequest, setErrorOnRequest] = useState<string | null>(null);
@@ -97,6 +109,7 @@ export function GitHubButtonComponent({
   }, [adultConfirmed]);
 
   const authenticateWithGithub = useCallback(async () => {
+    let signedIn = false;
     try {
       const code = params.get("code");
       if (!code) return;
@@ -138,6 +151,7 @@ export function GitHubButtonComponent({
         url.searchParams.delete("code");
         window.history.replaceState({}, document.title, url.toString());
 
+        signedIn = true;
         router.push("/location");
       } else {
         console.error(
@@ -156,16 +170,25 @@ export function GitHubButtonComponent({
       setErrorOnRequest("Erro na autenticação. Verifique e tente novamente.");
     } finally {
       setIsAuthenticating(false);
+      if (!signedIn) {
+        closeGithubReturn();
+        onReturnClosed?.();
+      }
     }
-  }, [labels.adultMissing, params, router]);
+  }, [labels.adultMissing, onReturnClosed, params, router]);
 
   useEffect(() => {
     if (processedRef.current) return;
     if (params.get("code")) {
       processedRef.current = true;
       authenticateWithGithub();
+    } else if (params.get("error")) {
+      // GitHub refused the sign-in, or the user cancelled it there.
+      processedRef.current = true;
+      closeGithubReturn();
+      onReturnClosed?.();
     }
-  }, [authenticateWithGithub, params]);
+  }, [authenticateWithGithub, onReturnClosed, params]);
 
   return (
     <div className="flex w-full min-w-0 flex-col items-stretch gap-2">

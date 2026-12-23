@@ -19,6 +19,10 @@ test('sends no OAuth code or state to Vercel from the GitHub sign-in return', as
   await page.route('https://va.vercel-scripts.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: STUB }),
   );
+  // The code must stay in the URL while the scripts run. The GitHub button
+  // removes it when the exchange ends, so the exchange gets no answer.
+  await page.addInitScript(() => sessionStorage.setItem('github_adult_text_version', '2026-12-19'));
+  await page.route('**/users/authenticate/github', () => new Promise<void>(() => {}));
 
   await page.goto('/?code=fake-code&state=fake-state');
   await expect(page).toHaveURL(/\/sign-in\?code=fake-code/);

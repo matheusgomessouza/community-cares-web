@@ -15,6 +15,19 @@ import * as interfaces from "@/interfaces/index";
 
 type ButtonLabels = { idle: string; busy: string; slow: string };
 
+// Takes the place of the Google button while no Google script may run on the
+// page. It has the look of the button before the 18+ confirmation.
+export function DisabledGoogleButton({ label }: { label: string }) {
+  return (
+    <div className="flex w-full min-w-0 flex-col items-stretch gap-2">
+      <button className={providerButtonClasses(false)} type="button" disabled>
+        <IoLogoGoogle aria-hidden="true" size={20} />
+        {label}
+      </button>
+    </div>
+  );
+}
+
 export function GoogleButtonComponent({
   adultConfirmed = false,
   labels = {

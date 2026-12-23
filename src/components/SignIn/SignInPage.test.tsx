@@ -1,29 +1,45 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 
 import { SignInPage } from "./SignInPage";
 import { renderWithIntl } from "@/test/intl";
 
-vi.mock("@react-oauth/google", () => ({
-  GoogleOAuthProvider: ({ children }: any) => <>{children}</>,
+// The real GoogleOAuthProvider adds the Google script to the page when it mounts.
+const googleProvider = vi.hoisted(() => ({ mounts: 0 }));
+const github = vi.hoisted(() => ({ onReturnClosed: undefined as undefined | (() => void) }));
+let searchParams = new URLSearchParams();
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => searchParams,
 }));
 
-vi.mock("@/components/Button/GoogleButtonComponent", () => ({
+vi.mock("@react-oauth/google", () => ({
+  GoogleOAuthProvider: ({ children }: any) => {
+    googleProvider.mounts += 1;
+    return <>{children}</>;
+  },
+}));
+
+vi.mock("@/components/Button/GoogleButtonComponent", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/Button/GoogleButtonComponent")>()),
   GoogleButtonComponent: ({ labels, adultConfirmed }: any) => (
-    <button type="button" disabled={!adultConfirmed}>
+    <button type="button" disabled={!adultConfirmed} data-google-provider="">
       {labels.idle}
     </button>
   ),
 }));
 
 vi.mock("@/components/Button/GitHubButtonComponent", () => ({
-  GitHubButtonComponent: ({ labels, adultConfirmed }: any) => (
-    <button type="button" disabled={!adultConfirmed} data-adult-missing={labels.adultMissing}>
-      {labels.idle}
-    </button>
-  ),
+  GitHubButtonComponent: ({ labels, adultConfirmed, onReturnClosed }: any) => {
+    github.onReturnClosed = onReturnClosed;
+    return (
+      <button type="button" disabled={!adultConfirmed} data-adult-missing={labels.adultMissing}>
+        {labels.idle}
+      </button>
+    );
+  },
 }));
 
 const wakeApi = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -41,6 +57,37 @@ vi.mock("@/i18n/navigation", () => ({
 describe("SignInPage", () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "client-id.apps.googleusercontent.com");
+    searchParams = new URLSearchParams();
+    googleProvider.mounts = 0;
+    github.onReturnClosed = undefined;
+  });
+
+  describe("Google script and the GitHub return", () => {
+    for (const query of ["code=abc123", "error=access_denied"]) {
+      it(`does not load Google while the URL holds ${query.split("=")[0]}, until the GitHub button closes the return`, async () => {
+        searchParams = new URLSearchParams(query);
+        renderWithIntl(<SignInPage />);
+        await userEvent.click(screen.getByRole("checkbox", { name: "Confirmo que tenho 18 anos ou mais" }));
+
+        const google = screen.getByRole("button", { name: "Continuar com Google" });
+        expect(google).toBeDisabled();
+        expect(google).not.toHaveAttribute("data-google-provider");
+        expect(googleProvider.mounts).toBe(0);
+
+        act(() => github.onReturnClosed?.());
+
+        const ready = screen.getByRole("button", { name: "Continuar com Google" });
+        expect(ready).toHaveAttribute("data-google-provider");
+        expect(ready).toBeEnabled();
+        expect(googleProvider.mounts).toBeGreaterThan(0);
+      });
+    }
+
+    it("loads Google on a plain visit", () => {
+      renderWithIntl(<SignInPage />);
+      expect(screen.getByRole("button", { name: "Continuar com Google" })).toHaveAttribute("data-google-provider");
+      expect(googleProvider.mounts).toBeGreaterThan(0);
+    });
   });
 
   afterEach(() => {
