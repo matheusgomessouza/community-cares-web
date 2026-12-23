@@ -3,12 +3,11 @@ import { Montserrat, Shrikhand } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import ClientLayout from "../ClientLayout";
+import { VercelTelemetry } from "@/components/Site/VercelTelemetry";
 
 const montserrat = Montserrat({
   variable: "--font-paragraph",
@@ -54,8 +53,7 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ClientLayout>{children}</ClientLayout>
         </NextIntlClientProvider>
-        <Analytics />
-        <SpeedInsights />
+        <VercelTelemetry />
       </body>
     </html>
   );
