@@ -59,13 +59,16 @@ describe("Authorization component", () => {
   test("keeps the 18+ confirmation with the PKCE verifier on the way to GitHub", async () => {
     // jsdom cannot navigate to GitHub and reports it on the console.
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    render(<GitHubButtonComponent adultConfirmed />);
+    try {
+      render(<GitHubButtonComponent adultConfirmed />);
 
-    await userEvent.click(screen.getByRole("button"));
+      await userEvent.click(screen.getByRole("button"));
 
-    await waitFor(() => expect(sessionStorage.getItem("github_code_verifier")).not.toBeNull());
-    expect(sessionStorage.getItem("github_adult_text_version")).toBe("2026-12-19");
-    spy.mockRestore();
+      await waitFor(() => expect(sessionStorage.getItem("github_code_verifier")).not.toBeNull());
+      expect(sessionStorage.getItem("github_adult_text_version")).toBe("2026-12-19");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   test("does not exchange a code that reaches the tab without the 18+ confirmation", async () => {
