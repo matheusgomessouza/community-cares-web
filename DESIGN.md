@@ -118,6 +118,7 @@ Shared components are in `src/components/Site`.
 | `LegalDocument` | Renders a legal text from `content/legal`. Column of 760 px at most, centered in the page width. The text `h1` uses the hero heading style. Sections use `h2` (`text-h3`) and `h3` (`text-h4`). Body and lists use `text-body`; tables use `text-small` with a `line` border under each row; table cells hyphenate long words so that a table fits 320 px without horizontal scroll. Links are underlined in `action`. |
 | `LanguageSwitcher` | One link per locale. The current locale has `aria-current="true"`. Each link has the `lang` attribute of its language. |
 | `SubmitLocationLink` | Goes to `/location` with a session and to `/sign-in` without one. Use it for every "Enviar um local" action. |
+| `SignInOptions` | The 18+ checkbox row above the Google and GitHub buttons (ADR-002): "Confirmo que tenho 18 anos ou mais". The row is 44 px high at least, and the whole row is the label. The box starts unchecked on every visit. The provider buttons stay disabled until the box is checked. A disabled provider button uses `bg-surface-sunken`, `border-line` and `text-fg-disabled`. During the sign-in, the chosen button keeps its look and shows "Autenticando…". |
 | `buttonClasses` | `primary` and `secondary`. Height 44 px (`md`) or 40 px (`sm`). Use `{ onAction: true }` on an `action` background so that the focus ring stays visible. |
 | `Logo` | Mark and wordmark. Sizes `sm`, `md` and `lg`. `inverse` for dark surfaces. Below 360 px, `sm` shows the mark only. |
 

@@ -6,11 +6,13 @@ import { useEffect, useCallback, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IoLogoGithub } from "react-icons/io";
 import { Loader2 } from "lucide-react";
-import { buttonClasses } from "@/components/Site/buttonClasses";
+import { providerButtonClasses } from "@/components/Button/providerButtonClasses";
 import { useSlowNotice } from "@/components/Button/useSlowNotice";
+import { ADULT_TEXT_VERSION } from "@/lib/legal";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_SCOPES = "read:user user:email";
+const ADULT_CONFIRMATION_KEY = "github_adult_text_version";
 
 async function sha256(buffer: ArrayBuffer) {
   const digest = await crypto.subtle.digest("SHA-256", buffer);
@@ -33,15 +35,18 @@ function generateRandomString(length = 64) {
   return base64UrlEncode(array).slice(0, length);
 }
 
-type ButtonLabels = { idle: string; busy: string; slow: string };
+type ButtonLabels = { idle: string; busy: string; slow: string; adultMissing: string };
 
 export function GitHubButtonComponent({
+  adultConfirmed = false,
   labels = {
     idle: "GitHub",
     busy: "Authenticating",
     slow: "The server is starting. This can take up to 1 minute.",
+    adultMissing: "Confirm that you are 18 or older, then try again.",
   },
 }: {
+  adultConfirmed?: boolean;
   labels?: ButtonLabels;
 }) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
@@ -52,6 +57,7 @@ export function GitHubButtonComponent({
   const slow = useSlowNotice(isAuthenticating);
 
   const startGithubFlow = useCallback(async () => {
+    if (!adultConfirmed) return;
     const clientId =
       process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID ||
       process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID_DEV;
@@ -69,6 +75,9 @@ export function GitHubButtonComponent({
       const codeChallenge = await generateCodeChallenge(codeVerifier);
 
       sessionStorage.setItem("github_code_verifier", codeVerifier);
+      // The page reloads on the way back from GitHub, so the 18+ confirmation
+      // of this click waits in the session storage, as the PKCE verifier does.
+      sessionStorage.setItem(ADULT_CONFIRMATION_KEY, ADULT_TEXT_VERSION);
 
       const params = new URLSearchParams({
         client_id: clientId,
@@ -84,12 +93,20 @@ export function GitHubButtonComponent({
       setErrorOnRequest("Erro ao iniciar autenticação. Tente novamente.");
       setIsAuthenticating(false);
     }
-  }, []);
+  }, [adultConfirmed]);
 
   const authenticateWithGithub = useCallback(async () => {
     try {
       const code = params.get("code");
       if (!code) return;
+      // 1 confirmation serves 1 return from GitHub. A code that reaches this
+      // tab without a click on the button here gets no exchange.
+      const adultTextVersion = sessionStorage.getItem(ADULT_CONFIRMATION_KEY);
+      sessionStorage.removeItem(ADULT_CONFIRMATION_KEY);
+      if (!adultTextVersion) {
+        setErrorOnRequest(labels.adultMissing);
+        return;
+      }
       setIsAuthenticating(true);
 
       const codeVerifier =
@@ -97,7 +114,13 @@ export function GitHubButtonComponent({
 
       const response = await api.post(
         `/users/authenticate/github`,
-        { code, env: "web", code_verifier: codeVerifier },
+        {
+          code,
+          env: "web",
+          code_verifier: codeVerifier,
+          adult_confirmed: true,
+          adult_text_version: adultTextVersion,
+        },
         { timeout: AUTH_TIMEOUT_MS },
       );
 
@@ -127,7 +150,7 @@ export function GitHubButtonComponent({
     } finally {
       setIsAuthenticating(false);
     }
-  }, [params, router]);
+  }, [labels.adultMissing, params, router]);
 
   useEffect(() => {
     if (processedRef.current) return;
@@ -140,9 +163,9 @@ export function GitHubButtonComponent({
   return (
     <div className="flex w-full min-w-0 flex-col items-stretch gap-2">
       <button
-        className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
+        className={providerButtonClasses(isAuthenticating)}
         type="button"
-        disabled={isAuthenticating}
+        disabled={isAuthenticating || !adultConfirmed}
         onClick={async () => {
           await startGithubFlow();
         }}
@@ -154,7 +177,7 @@ export function GitHubButtonComponent({
           </>
         ) : (
           <>
-            <IoLogoGithub aria-hidden="true" size={20} className="text-neutral-900" />
+            <IoLogoGithub aria-hidden="true" size={20} />
             {labels.idle}
           </>
         )}

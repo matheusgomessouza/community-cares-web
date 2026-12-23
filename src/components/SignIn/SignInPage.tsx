@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import { useTranslations } from "next-intl";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import { BadgeCheck, MapPin, Smartphone, type LucideIcon } from "lucide-react";
 
-import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
-import { GoogleButtonComponent } from "@/components/Button/GoogleButtonComponent";
+import { SignInOptions } from "@/components/SignIn/SignInOptions";
 import { WakeApi } from "@/components/SignIn/WakeApi";
 import { Link } from "@/i18n/navigation";
 
@@ -60,14 +58,7 @@ export function SignInPage() {
           <p className="font-sans text-small text-fg-secondary">{t("card.body")}</p>
         </div>
         <Suspense fallback={<p className="font-sans text-small text-fg-secondary">{t("loading")}</p>}>
-          <div className="flex flex-col gap-2.5 pt-1">
-            {googleClientId ? (
-              <GoogleOAuthProvider clientId={googleClientId}>
-                <GoogleButtonComponent labels={{ idle: t("google"), busy: t("busy"), slow: t("slow") }} />
-              </GoogleOAuthProvider>
-            ) : null}
-            <GitHubButtonComponent labels={{ idle: t("github"), busy: t("busy"), slow: t("slow") }} />
-          </div>
+          <SignInOptions googleClientId={googleClientId} />
         </Suspense>
         <p className="border-t border-line pt-4 font-sans text-caption text-fg-secondary">
           {t.rich("legal", {

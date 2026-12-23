@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 
 import { SignInPage } from "./SignInPage";
@@ -10,11 +11,19 @@ vi.mock("@react-oauth/google", () => ({
 }));
 
 vi.mock("@/components/Button/GoogleButtonComponent", () => ({
-  GoogleButtonComponent: ({ labels }: any) => <button type="button">{labels.idle}</button>,
+  GoogleButtonComponent: ({ labels, adultConfirmed }: any) => (
+    <button type="button" disabled={!adultConfirmed}>
+      {labels.idle}
+    </button>
+  ),
 }));
 
 vi.mock("@/components/Button/GitHubButtonComponent", () => ({
-  GitHubButtonComponent: ({ labels }: any) => <button type="button">{labels.idle}</button>,
+  GitHubButtonComponent: ({ labels, adultConfirmed }: any) => (
+    <button type="button" disabled={!adultConfirmed} data-adult-missing={labels.adultMissing}>
+      {labels.idle}
+    </button>
+  ),
 }));
 
 const wakeApi = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -69,6 +78,30 @@ describe("SignInPage", () => {
     ]);
   });
 
+  it("keeps both provider buttons disabled until the 18+ box is checked", async () => {
+    renderWithIntl(<SignInPage />);
+    const card = screen.getByRole("region", { name: "Entrar ou criar conta" });
+    const box = within(card).getByRole("checkbox", { name: "Confirmo que tenho 18 anos ou mais" });
+    const buttons = within(card).getAllByRole("button");
+
+    expect(box).not.toBeChecked();
+    expect(buttons.every((button) => button.hasAttribute("disabled"))).toBe(true);
+
+    await userEvent.click(box);
+    expect(buttons.some((button) => button.hasAttribute("disabled"))).toBe(false);
+
+    await userEvent.click(box);
+    expect(buttons.every((button) => button.hasAttribute("disabled"))).toBe(true);
+  });
+
+  it("gives GitHub the translated text for a return without the 18+ confirmation", () => {
+    renderWithIntl(<SignInPage />);
+    expect(screen.getByRole("button", { name: "Continuar com GitHub" })).toHaveAttribute(
+      "data-adult-missing",
+      "Confirme que tem 18 anos ou mais e tente de novo.",
+    );
+  });
+
   it("lists the three reasons to sign in", () => {
     renderWithIntl(<SignInPage />);
     expect(within(screen.getByRole("list", { name: "Por que entrar" })).getAllByRole("listitem")).toHaveLength(3);
@@ -91,6 +124,7 @@ describe("SignInPage", () => {
     renderWithIntl(<SignInPage />, { locale: "en" });
     expect(screen.getByRole("heading", { level: 1, name: "A community that cares." })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "I confirm that I am 18 or older" })).toBeInTheDocument();
   });
 
   it("has no axe violations", async () => {
