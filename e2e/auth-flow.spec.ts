@@ -54,6 +54,46 @@ test.describe('Authentication Flow', () => {
     });
   });
 
+  test.describe('Sign-out without a connection', () => {
+    test('stays signed out after a sign-out that does not reach the server', async ({ page }) => {
+      let serverReachable = false;
+      let logoutRequests = 0;
+      await page.route('**/auth/me', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ name: 'Ana Teresa', avatar_url: '', provider: 'github' }),
+        }),
+      );
+      await page.route('**/auth/logout', (route) => {
+        logoutRequests += 1;
+        return serverReachable
+          ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"message":"Logged out"}' })
+          : route.abort('internetdisconnected');
+      });
+      const pendingMark = () => page.evaluate(() => localStorage.getItem('cc_pending_sign_out'));
+      const accountMenu = page.getByRole('button', { name: 'Account menu' });
+
+      await page.goto('/');
+      await accountMenu.click();
+      await page.getByRole('button', { name: 'Log out' }).click();
+      await expect(page).toHaveURL(/\/en$/);
+      await expect(accountMenu).toHaveCount(0);
+
+      // The old code asked /auth/me again here and showed the account menu.
+      await page.reload();
+      await page.waitForLoadState('networkidle');
+      await expect(accountMenu).toHaveCount(0);
+      expect(logoutRequests).toBeGreaterThanOrEqual(2);
+      expect(await pendingMark()).toBe('1');
+
+      serverReachable = true;
+      await page.reload();
+      await expect.poll(pendingMark).toBeNull();
+      await expect(accountMenu).toHaveCount(0);
+    });
+  });
+
   test.describe('Protected Routes', () => {
     test('should allow access to public pages without auth', async ({ page }) => {
       const publicPages = ['/about', '/how-it-works', '/testimonials'];

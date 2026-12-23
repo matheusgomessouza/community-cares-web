@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { providerButtonClasses } from "@/components/Button/providerButtonClasses";
 import { useSlowNotice } from "@/components/Button/useSlowNotice";
 import { ADULT_TEXT_VERSION } from "@/lib/legal";
+import { clearPendingSignOut, finishPendingSignOut } from "@/lib/pendingSignOut";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_SCOPES = "read:user user:email";
@@ -108,6 +109,9 @@ export function GitHubButtonComponent({
         return;
       }
       setIsAuthenticating(true);
+      // A pending sign-out must reach the server before the new session
+      // replaces the old cookie.
+      await finishPendingSignOut();
 
       const codeVerifier =
         sessionStorage.getItem("github_code_verifier") || undefined;
@@ -125,6 +129,9 @@ export function GitHubButtonComponent({
       );
 
       if (response.status === 200) {
+        // The new cookie replaced the old one, so a resend of the old
+        // sign-out would delete the new session.
+        clearPendingSignOut();
         await api.get("/auth/me", { timeout: AUTH_TIMEOUT_MS });
         sessionStorage.removeItem("github_code_verifier");
         const url = new URL(window.location.href);

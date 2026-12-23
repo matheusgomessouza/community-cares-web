@@ -8,6 +8,7 @@ import {
   act,
 } from "@testing-library/react";
 import api from "@/lib/api";
+import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
 import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GoogleButtonComponent } from "./GoogleButtonComponent";
 
@@ -44,6 +45,7 @@ describe("GoogleButtonComponent", () => {
     onSuccessHandler = null;
     process.env.NEXT_PUBLIC_API = "http://api.test";
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it("stays disabled and opens no Google window before the 18+ confirmation", () => {
@@ -106,6 +108,31 @@ describe("GoogleButtonComponent", () => {
       expect(mockedApi.get).toHaveBeenCalledWith("/auth/me", { timeout: 90_000 });
       expect(pushMock).toHaveBeenCalledWith("/location");
     });
+  });
+
+  it("sends a pending sign-out first and drops it after the new sign-in, even when it failed", async () => {
+    localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+    mockedApi.post.mockImplementation(async (url: string) => {
+      if (url === "/auth/logout") throw new Error("network");
+      return { status: 200, data: {} };
+    });
+    mockedApi.get.mockResolvedValue({ status: 200 });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<GoogleButtonComponent />);
+      await act(async () => {
+        await onSuccessHandler?.({ code: "auth-code" });
+      });
+
+      await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/location"));
+      expect(mockedApi.post.mock.calls.map(([url]) => url)).toEqual([
+        "/auth/logout",
+        "/users/authenticate/google",
+      ]);
+      expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("shows error when request fails", async () => {

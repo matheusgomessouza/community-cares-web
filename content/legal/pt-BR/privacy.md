@@ -68,7 +68,7 @@ No site, você pode sugerir um local: nome, tipo, endereço, contato, coordenada
 - **Site:** a sessão usa um cookie essencial (`refresh`, HttpOnly), válido por 30 dias.
 - **Servidor:** guardamos só o hash do token de renovação, nunca o token, com a data de expiração.
 - **Sair da conta no aplicativo:** o aplicativo apaga a sessão do aparelho e pede ao servidor que apague a sessão dele. Se esse pedido não chegar ao servidor, por exemplo sem internet, a sessão do servidor expira em no máximo 30 dias.
-- **Sair da conta no site:** o site pede ao servidor que apague a sessão e o cookie. Se esse pedido não chegar ao servidor, o navegador mantém o cookie, e a sessão continua válida até uma nova saída com sucesso ou até a expiração, em no máximo 30 dias.
+- **Sair da conta no site:** o site pede ao servidor que apague a sessão e o cookie. Se esse pedido não chegar ao servidor, por exemplo sem internet, o site guarda no navegador uma marca sem dados pessoais e continua fora da conta. O site repete o pedido quando a internet volta e em cada nova visita. Até o pedido chegar ao servidor, o navegador mantém o cookie, e a sessão expira em no máximo 30 dias.
 
 ### 2.8 Registros técnicos
 

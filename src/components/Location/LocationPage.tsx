@@ -29,6 +29,7 @@ import { storageService } from "@/services/StorageService";
 import { Link } from "@/i18n/navigation";
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import { hintClasses, inputClasses, labelClasses } from "@/components/Site/fieldClasses";
+import { hasPendingSignOut } from "@/lib/pendingSignOut";
 
 const TYPES: ReadonlyArray<{ value: string; icon: LucideIcon }> = [
   { value: "community-kitchen", icon: UtensilsCrossed },
@@ -175,6 +176,8 @@ export function LocationPage() {
   }
 
   async function getUserData() {
+    // The cookie of a failed sign-out still passes /auth/me.
+    if (hasPendingSignOut()) return;
     try {
       const { data } = await api.get("/auth/me");
       if (data) {

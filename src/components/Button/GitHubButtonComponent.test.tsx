@@ -5,6 +5,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { SLOW_NOTICE_MS } from "@/components/Button/useSlowNotice";
 import { GitHubButtonComponent } from "@/components/Button/GitHubButtonComponent";
 import api from "@/lib/api";
+import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
 
 // Mocks must be defined before importing the component under test
 const pushMock = vi.fn();
@@ -41,6 +42,7 @@ describe("Authorization component", () => {
     process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID = "github_client_123";
     process.env.NEXT_PUBLIC_API = "https://api.example.com";
     window.sessionStorage.clear();
+    window.localStorage.clear();
   });
 
   test("stays disabled and does not leave for GitHub before the 18+ confirmation", async () => {
@@ -199,6 +201,42 @@ describe("Authorization component", () => {
     });
 
     expect(pushMock).toHaveBeenCalledWith("/location");
+  });
+
+  test("sends a pending sign-out before the code exchange", async () => {
+    searchParams = new URLSearchParams("code=abc123");
+    confirmAdultInThisTab();
+    window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+    mockedApi.post.mockResolvedValue({ status: 200, data: {} });
+    mockedApi.get.mockResolvedValue({ status: 200 });
+
+    render(<GitHubButtonComponent />);
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/location"));
+    expect(mockedApi.post.mock.calls.map(([url]) => url)).toEqual([
+      "/auth/logout",
+      "/users/authenticate/github",
+    ]);
+  });
+
+  test("drops a failed old sign-out after the new sign-in, so the next visit keeps the new session", async () => {
+    searchParams = new URLSearchParams("code=abc123");
+    confirmAdultInThisTab();
+    window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+    mockedApi.post.mockImplementation(async (url: string) => {
+      if (url === "/auth/logout") throw new Error("network");
+      return { status: 200, data: {} };
+    });
+    mockedApi.get.mockResolvedValue({ status: 200 });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<GitHubButtonComponent />);
+
+      await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/location"));
+      expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   test("shows error message when authentication request fails", async () => {

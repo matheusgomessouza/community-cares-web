@@ -68,7 +68,7 @@ On the website, you can suggest a place: name, type, address, contact, coordinat
 - **Website:** the session uses an essential cookie (`refresh`, HttpOnly), valid for 30 days.
 - **Server:** we store only the hash of the refresh token, never the token, with its expiry date.
 - **Signing out in the app:** the app deletes the session from the device and asks the server to delete its session. If this request does not reach the server, for example with no internet, the server session expires in 30 days at most.
-- **Signing out on the website:** the website asks the server to delete the session and the cookie. If this request does not reach the server, the browser keeps the cookie, and the session stays valid until a successful sign-out or until it expires, in 30 days at most.
+- **Signing out on the website:** the website asks the server to delete the session and the cookie. If this request does not reach the server, for example with no internet, the website stores a mark with no personal data in the browser and stays signed out. The website sends the request again when the internet returns and on each new visit. Until the request reaches the server, the browser keeps the cookie, and the session expires in 30 days at most.
 
 ### 2.8 Technical logs
 

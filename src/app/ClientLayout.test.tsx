@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { screen, waitFor, fireEvent, within } from "@testing-library/react";
+import { act, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 
 import ClientLayout from "./ClientLayout";
-import api from "@/lib/api";
+import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
+import { PENDING_SIGN_OUT_KEY } from "@/lib/pendingSignOut";
+import { SIGN_OUT_WAIT_MS } from "@/components/Site/AuthProvider";
 import { usePathname } from "next/navigation";
 import { renderWithIntl } from "@/test/intl";
 
@@ -53,6 +55,7 @@ describe("ClientLayout", () => {
     vi.mocked(usePathname).mockReturnValue("/");
     vi.mocked(api.get).mockRejectedValue(new Error("401"));
     vi.mocked(api.post).mockResolvedValue({ data: {} });
+    window.localStorage.clear();
     delete (window as any).location;
     (window as any).location = { href: "" };
   });
@@ -212,9 +215,10 @@ describe("ClientLayout", () => {
     it("logs out and returns to the landing page", async () => {
       await openAccountMenu();
       fireEvent.click(screen.getByRole("button", { name: "Sair" }));
-      await waitFor(() => expect(api.post).toHaveBeenCalledWith("/auth/logout"));
       await waitFor(() => expect(window.location.href).toBe("/"));
+      expect(api.post).toHaveBeenCalledWith("/auth/logout", undefined, { timeout: AUTH_TIMEOUT_MS });
       expect(screen.queryByText("Ana Teresa")).not.toBeInTheDocument();
+      expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
     });
 
     it("returns to the English landing page on the English site", async () => {
@@ -231,6 +235,59 @@ describe("ClientLayout", () => {
       fireEvent.click(screen.getByRole("button", { name: "Sair" }));
       await waitFor(() => expect(window.location.href).toBe("/"));
       expect(screen.queryByText("Ana Teresa")).not.toBeInTheDocument();
+      expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBe("1");
+    });
+
+    it("stays signed out on the next visit after a failed sign-out and sends it again", async () => {
+      window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+      vi.mocked(api.get).mockResolvedValue({ data: signedIn });
+      renderLayout();
+
+      await waitFor(() => expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull());
+      expect(api.post).toHaveBeenCalledWith("/auth/logout", undefined, { timeout: AUTH_TIMEOUT_MS });
+      expect(api.get).not.toHaveBeenCalledWith("/auth/me");
+      expect(screen.queryByRole("button", { name: "Menu da conta" })).not.toBeInTheDocument();
+    });
+
+    it("sends the pending sign-out again when the connection returns", async () => {
+      window.localStorage.setItem(PENDING_SIGN_OUT_KEY, "1");
+      vi.mocked(api.post).mockRejectedValueOnce(new Error("network"));
+      renderLayout();
+      await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBe("1"));
+
+      act(() => {
+        window.dispatchEvent(new Event("online"));
+      });
+
+      await waitFor(() => expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull());
+      expect(api.post).toHaveBeenCalledTimes(2);
+    });
+
+    it("leaves the page when the sign-out request does not answer", async () => {
+      vi.mocked(api.post).mockReturnValue(new Promise(() => {}));
+      await openAccountMenu();
+      vi.useFakeTimers();
+      try {
+        fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+        await act(() => vi.advanceTimersByTimeAsync(SIGN_OUT_WAIT_MS - 1));
+        expect(window.location.href).toBe("");
+        await act(() => vi.advanceTimersByTimeAsync(1));
+        expect(window.location.href).toBe("/");
+      } finally {
+        vi.useRealTimers();
+      }
+      expect(window.localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBe("1");
+    });
+
+    it("signs out this tab when another tab starts a sign-out", async () => {
+      await openAccountMenu();
+      act(() => {
+        window.dispatchEvent(new StorageEvent("storage", { key: PENDING_SIGN_OUT_KEY, newValue: "1" }));
+      });
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Menu da conta" })).not.toBeInTheDocument(),
+      );
     });
   });
 
