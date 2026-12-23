@@ -221,10 +221,12 @@
       "title": "Entrar ou criar conta",
       "body": "Use sua conta Google ou GitHub. Não pedimos senha."
     },
+    "adultConfirm": "Confirmo que tenho 18 anos ou mais",
     "google": "Continuar com Google",
     "github": "Continuar com GitHub",
     "busy": "Autenticando…",
     "slow": "O servidor está iniciando. Isso pode levar até 1 minuto.",
+    "adultMissing": "Confirme que tem 18 anos ou mais e tente de novo.",
     "loading": "Carregando…",
     "legal": "Ao entrar, você aceita os <terms>termos de uso</terms> e a <privacy>política de privacidade</privacy>."
   },

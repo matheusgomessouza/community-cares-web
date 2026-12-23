@@ -221,10 +221,12 @@
       "title": "Sign in or create an account",
       "body": "Use your Google or GitHub account. We do not ask for a password."
     },
+    "adultConfirm": "I confirm that I am 18 or older",
     "google": "Continue with Google",
     "github": "Continue with GitHub",
     "busy": "Signing in…",
     "slow": "The server is starting. This can take up to 1 minute.",
+    "adultMissing": "Confirm that you are 18 or older, then try again.",
     "loading": "Loading…",
     "legal": "By signing in, you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
   },

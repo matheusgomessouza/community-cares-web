@@ -36,7 +36,7 @@ describe.each(LEGAL_DOCUMENTS)("the %s copy of the SOT text", (document) => {
   });
 
   it("has the same version and the same number of sections in both languages", () => {
-    expect(version(pt)).toBe("2026-12-22");
+    expect(version(pt)).toBe("2026-12-23");
     expect(version(en)).toBe(version(pt));
     expect(sections(en)).toHaveLength(sections(pt).length);
   });

@@ -1,6 +1,6 @@
 # Termos de Uso do Community Cares
 
-**Versão:** 2026-12-22
+**Versão:** 2026-12-23
 
 Estes Termos regulam o uso do aplicativo e do site Community Cares. Ao criar uma conta ou usar o serviço, você aceita estes Termos e a [Política de Privacidade](/privacy).
 
@@ -18,7 +18,7 @@ O Community Cares é um projeto sem fins lucrativos. Ele mostra, num mapa, locai
 
 ## 3. Quem pode usar
 
-O serviço é só para pessoas com 18 anos ou mais. No login do aplicativo, você confirma que tem 18 anos ou mais. Se você não tem 18 anos, não use o serviço. Se soubermos que uma conta pertence a uma pessoa com menos de 18 anos, podemos excluir a conta.
+O serviço é só para pessoas com 18 anos ou mais. No login do aplicativo e no login do site, você confirma que tem 18 anos ou mais. Se você não tem 18 anos, não use o serviço. Se soubermos que uma conta pertence a uma pessoa com menos de 18 anos, podemos excluir a conta.
 
 ## 4. Conta
 

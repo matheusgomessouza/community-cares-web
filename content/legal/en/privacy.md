@@ -1,6 +1,6 @@
 # Community Cares Privacy Policy
 
-**Version:** 2026-12-22
+**Version:** 2026-12-23
 
 This Policy explains which personal data Community Cares processes, why, with whom it is shared and how you can use your rights. It follows the Brazilian General Data Protection Law (LGPD — Law No. 13,709/2018). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -30,7 +30,7 @@ In the app, the profile screen shows your public GitHub profile (name, username,
 
 ### 2.2 Age confirmation
 
-The service is only for people aged 18 or older. At the app sign-in, you confirm your age, and we store the date of the last confirmation and the version of the text you confirmed. The website does not ask for this confirmation.
+The service is only for people aged 18 or older. At the app sign-in and at the website sign-in, you confirm your age. For the app, we store the date of the last confirmation and the version of the text you confirmed. For the website, the server checks the confirmation before it completes the sign-in and does not store it.
 
 ### 2.3 Achievements and app use
 
@@ -87,7 +87,7 @@ For the people who administer the service, we store name, username, e-mail and p
 | Purpose | Data | Legal basis (LGPD) |
 |---|---|---|
 | Create and keep your account, show the map, the profile and the achievements | Sign-in, session, achievements and use | Performance of a contract (art. 7, V) |
-| Limit the app to people aged 18 or older | Age confirmation | Performance of a contract (art. 7, V) |
+| Limit the service to people aged 18 or older | Age confirmation | Performance of a contract (art. 7, V) |
 | Show you in the public ranking | Nickname, points and position | Consent (art. 7, I) |
 | Prove your consent for the ranking | On and off records, with the text version | Regular exercise of rights (art. 7, VI) |
 | Publish suggested places | Place suggestions | Performance of a contract (art. 7, V) |

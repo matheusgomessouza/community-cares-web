@@ -46,6 +46,21 @@ describe("GoogleButtonComponent", () => {
     sessionStorage.clear();
   });
 
+  it("stays disabled and opens no Google window before the 18+ confirmation", () => {
+    const { rerender } = render(<GoogleButtonComponent />);
+    const button = screen.getByRole("button");
+
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    // The mock login calls onSuccess without a code, which shows the error.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    rerender(<GoogleButtonComponent adultConfirmed />);
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    return waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+  });
+
   it("renders default button state", () => {
     render(<GoogleButtonComponent />);
     expect(screen.getByText("Google")).toBeInTheDocument();
@@ -80,7 +95,12 @@ describe("GoogleButtonComponent", () => {
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalledWith(
         "/users/authenticate/google",
-        { code: "auth-code", env: "web" },
+        {
+          code: "auth-code",
+          env: "web",
+          adult_confirmed: true,
+          adult_text_version: "2026-12-19",
+        },
         { timeout: 90_000 },
       );
       expect(mockedApi.get).toHaveBeenCalledWith("/auth/me", { timeout: 90_000 });

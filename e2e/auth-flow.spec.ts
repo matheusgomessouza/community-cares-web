@@ -1,4 +1,12 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+// The click on "Continuar com GitHub" stores the 18+ confirmation before the
+// trip to GitHub. A test that starts on the return link stores it the same way.
+async function confirmAdultBeforeGithubReturn(page: Page) {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('github_adult_text_version', '2026-12-19');
+  });
+}
 
 test.describe('Authentication Flow', () => {
   test.describe('Login Page', () => {
@@ -12,23 +20,37 @@ test.describe('Authentication Flow', () => {
 
     test('should have accessible login buttons', async ({ page }) => {
       await page.goto('/sign-in');
+      await page.getByRole('checkbox', { name: 'I confirm that I am 18 or older' }).check();
       const googleButton = page.locator('button:has-text("Google")');
       await googleButton.focus();
       await expect(googleButton).toBeFocused();
     });
   });
 
-  test.describe('Google OAuth Flow (Mocked)', () => {
-    test('should handle Google login button click', async ({ page }) => {
+  test.describe('18+ confirmation', () => {
+    test('enables both provider buttons only after the 18+ box is checked', async ({ page }) => {
       await page.goto('/sign-in');
-      await expect(page.locator('button:has-text("Google")')).toBeEnabled();
-    });
-  });
+      const google = page.locator('button:has-text("Google")');
+      const github = page.locator('button:has-text("GitHub")');
+      await expect(google).toBeDisabled();
+      await expect(github).toBeDisabled();
 
-  test.describe('GitHub OAuth Flow (Mocked)', () => {
-    test('should handle GitHub login button click', async ({ page }) => {
-      await page.goto('/sign-in');
-      await expect(page.locator('button:has-text("GitHub")')).toBeEnabled();
+      await page.getByRole('checkbox', { name: 'I confirm that I am 18 or older' }).check();
+      await expect(google).toBeEnabled();
+      await expect(github).toBeEnabled();
+    });
+
+    test('does not exchange a GitHub code that arrives without the confirmation', async ({ page }) => {
+      let exchanged = false;
+      await page.route('**/users/authenticate/github', (route) => {
+        exchanged = true;
+        return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+      });
+
+      await page.goto('/?code=fake');
+      await expect(page).toHaveURL(/\/sign-in\?code=fake/);
+      await expect(page.getByText('Confirm that you are 18 or older, then try again.')).toBeVisible();
+      expect(exchanged).toBe(false);
     });
   });
 
@@ -50,6 +72,7 @@ test.describe('Authentication Flow', () => {
         await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
       });
 
+      await confirmAdultBeforeGithubReturn(page);
       await page.goto('/?code=fake');
       await expect(page).toHaveURL(/\/sign-in\?code=fake/);
 
@@ -74,6 +97,7 @@ test.describe('Authentication Flow', () => {
 
       // GitHub returns to the site root. The middleware sends the code on
       // to the sign-in page.
+      await confirmAdultBeforeGithubReturn(page);
       await page.goto('/?code=fake');
       await expect(page).toHaveURL(/\/sign-in\?code=fake/);
 

@@ -1,6 +1,6 @@
 # Community Cares Terms of Use
 
-**Version:** 2026-12-22
+**Version:** 2026-12-23
 
 These Terms govern the use of the Community Cares app and website. When you create an account or use the service, you accept these Terms and the [Privacy Policy](/privacy). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -18,7 +18,7 @@ Community Cares is a non-profit project. It shows, on a map, places that help pe
 
 ## 3. Who can use it
 
-The service is only for people aged 18 or older. At the app sign-in, you confirm that you are 18 or older. If you are under 18, do not use the service. If we learn that an account belongs to a person under 18, we can delete the account.
+The service is only for people aged 18 or older. At the app sign-in and at the website sign-in, you confirm that you are 18 or older. If you are under 18, do not use the service. If we learn that an account belongs to a person under 18, we can delete the account.
 
 ## 4. Account
 

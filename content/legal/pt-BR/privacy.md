@@ -1,6 +1,6 @@
 # Política de Privacidade do Community Cares
 
-**Versão:** 2026-12-22
+**Versão:** 2026-12-23
 
 Esta Política explica quais dados pessoais o Community Cares trata, por que trata, com quem compartilha e como você exerce os seus direitos. Ela segue a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).
 
@@ -30,7 +30,7 @@ No aplicativo, a tela de perfil mostra o seu perfil público do GitHub (nome, us
 
 ### 2.2 Confirmação de idade
 
-O serviço é só para pessoas com 18 anos ou mais. No login do aplicativo, você confirma essa idade, e guardamos a data da última confirmação e a versão do texto que você confirmou. O site não pede essa confirmação.
+O serviço é só para pessoas com 18 anos ou mais. No login do aplicativo e no login do site, você confirma essa idade. No aplicativo, guardamos a data da última confirmação e a versão do texto que você confirmou. No site, o servidor confere a confirmação antes de concluir o login e não a guarda.
 
 ### 2.3 Conquistas e uso do aplicativo
 
@@ -87,7 +87,7 @@ Para as pessoas que administram o serviço, guardamos nome, usuário, e-mail e s
 | Finalidade | Dados | Base legal (LGPD) |
 |---|---|---|
 | Criar e manter a sua conta, mostrar o mapa, o perfil e as conquistas | Login, sessão, conquistas e uso | Execução de contrato (art. 7º, V) |
-| Restringir o aplicativo a maiores de 18 anos | Confirmação de idade | Execução de contrato (art. 7º, V) |
+| Restringir o serviço a maiores de 18 anos | Confirmação de idade | Execução de contrato (art. 7º, V) |
 | Mostrar você no ranking público | Apelido, pontos e posição | Consentimento (art. 7º, I) |
 | Provar o seu consentimento para o ranking | Registro de liga e desliga, com a versão do texto | Exercício regular de direitos (art. 7º, VI) |
 | Publicar locais sugeridos | Sugestões de locais | Execução de contrato (art. 7º, V) |

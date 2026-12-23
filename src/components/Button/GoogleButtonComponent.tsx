@@ -4,22 +4,25 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IoLogoGoogle } from "react-icons/io5";
 import { Loader2 } from "lucide-react";
-import { buttonClasses } from "@/components/Site/buttonClasses";
+import { providerButtonClasses } from "@/components/Button/providerButtonClasses";
 import { useSlowNotice } from "@/components/Button/useSlowNotice";
 import { CodeResponse, useGoogleLogin } from "@react-oauth/google";
 import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
+import { ADULT_TEXT_VERSION } from "@/lib/legal";
 
 import * as interfaces from "@/interfaces/index";
 
 type ButtonLabels = { idle: string; busy: string; slow: string };
 
 export function GoogleButtonComponent({
+  adultConfirmed = false,
   labels = {
     idle: "Google",
     busy: "Authenticating",
     slow: "The server is starting. This can take up to 1 minute.",
   },
 }: {
+  adultConfirmed?: boolean;
   labels?: ButtonLabels;
 }) {
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
@@ -41,7 +44,12 @@ export function GoogleButtonComponent({
 
           await api.post(
             `/users/authenticate/google`,
-            { code: code, env: "web" },
+            {
+              code: code,
+              env: "web",
+              adult_confirmed: true,
+              adult_text_version: ADULT_TEXT_VERSION,
+            },
             { timeout: AUTH_TIMEOUT_MS },
           );
 
@@ -68,10 +76,12 @@ export function GoogleButtonComponent({
   return (
     <div className="flex w-full min-w-0 flex-col items-stretch gap-2">
       <button
-        className={buttonClasses("secondary", "md", "w-full text-[15px] disabled:cursor-wait")}
+        className={providerButtonClasses(isAuthenticating)}
         type="button"
-        disabled={isAuthenticating}
-        onClick={() => handleLogin()}
+        disabled={isAuthenticating || !adultConfirmed}
+        onClick={() => {
+          if (adultConfirmed) handleLogin();
+        }}
       >
         {isAuthenticating ? (
           <>
@@ -80,7 +90,7 @@ export function GoogleButtonComponent({
           </>
         ) : (
           <>
-            <IoLogoGoogle aria-hidden="true" size={20} className="text-neutral-900" />
+            <IoLogoGoogle aria-hidden="true" size={20} />
             {labels.idle}
           </>
         )}

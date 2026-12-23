@@ -27,6 +27,11 @@ vi.mock("@/lib/api", () => ({
 
 const mockedApi = vi.mocked(api, true);
 
+// The click on the button stores the confirmation before the trip to GitHub.
+function confirmAdultInThisTab() {
+  sessionStorage.setItem("github_adult_text_version", "2026-12-19");
+}
+
 describe("Authorization component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -38,6 +43,45 @@ describe("Authorization component", () => {
     window.sessionStorage.clear();
   });
 
+  test("stays disabled and does not leave for GitHub before the 18+ confirmation", async () => {
+    const { rerender } = render(<GitHubButtonComponent />);
+    const button = screen.getByRole("button");
+
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(sessionStorage.getItem("github_code_verifier")).toBeNull();
+    expect(sessionStorage.getItem("github_adult_text_version")).toBeNull();
+
+    rerender(<GitHubButtonComponent adultConfirmed />);
+    expect(button).not.toBeDisabled();
+  });
+
+  test("keeps the 18+ confirmation with the PKCE verifier on the way to GitHub", async () => {
+    // jsdom cannot navigate to GitHub and reports it on the console.
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<GitHubButtonComponent adultConfirmed />);
+
+    await userEvent.click(screen.getByRole("button"));
+
+    await waitFor(() => expect(sessionStorage.getItem("github_code_verifier")).not.toBeNull());
+    expect(sessionStorage.getItem("github_adult_text_version")).toBe("2026-12-19");
+    spy.mockRestore();
+  });
+
+  test("does not exchange a code that reaches the tab without the 18+ confirmation", async () => {
+    searchParams = new URLSearchParams("code=abc123");
+
+    render(
+      <GitHubButtonComponent
+        labels={{ idle: "GitHub", busy: "Autenticando…", slow: "", adultMissing: "Confirme que tem 18 anos ou mais." }}
+      />,
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Confirme que tem 18 anos ou mais.");
+    expect(mockedApi.post).not.toHaveBeenCalled();
+    expect(pushMock).not.toHaveBeenCalled();
+  });
+
   test("if the component render as expected", () => {
     render(<GitHubButtonComponent />);
     expect(screen.getByRole("button")).toHaveTextContent("GitHub");
@@ -47,7 +91,7 @@ describe("Authorization component", () => {
     delete process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
     delete process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID_DEV;
 
-    render(<GitHubButtonComponent />);
+    render(<GitHubButtonComponent adultConfirmed />);
     const button = screen.getByRole("button");
 
     await waitFor(() => expect(button).not.toBeDisabled());
@@ -65,7 +109,7 @@ describe("Authorization component", () => {
     delete process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
     delete process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID_DEV;
 
-    render(<GitHubButtonComponent />);
+    render(<GitHubButtonComponent adultConfirmed />);
     const button = screen.getByRole("button");
 
     await userEvent.click(button);
@@ -84,6 +128,7 @@ describe("Authorization component", () => {
   test("does not log the PKCE verifier or the tokens on failure", async () => {
     searchParams = new URLSearchParams("code=abc123");
     sessionStorage.setItem("github_code_verifier", "SECRET_VERIFIER");
+    confirmAdultInThisTab();
 
     const axiosError = Object.assign(
       new Error("Request failed with status code 500"),
@@ -122,6 +167,7 @@ describe("Authorization component", () => {
 
   test("exchanges code for token and redirects on success", async () => {
     searchParams = new URLSearchParams("code=abc123");
+    confirmAdultInThisTab();
 
     mockedApi.post.mockResolvedValue({
       status: 200,
@@ -137,10 +183,13 @@ describe("Authorization component", () => {
         expect.objectContaining({
           code: "abc123",
           env: "web",
+          adult_confirmed: true,
+          adult_text_version: "2026-12-19",
         }),
         { timeout: 90_000 },
       );
     });
+    expect(sessionStorage.getItem("github_adult_text_version")).toBeNull();
 
     await waitFor(() => {
       expect(mockedApi.get).toHaveBeenCalledWith("/auth/me", { timeout: 90_000 });
@@ -151,6 +200,7 @@ describe("Authorization component", () => {
 
   test("shows error message when authentication request fails", async () => {
     searchParams = new URLSearchParams("code=badcode");
+    confirmAdultInThisTab();
 
     mockedApi.post.mockRejectedValue(new Error("network error"));
 
@@ -174,9 +224,14 @@ describe("Authorization component", () => {
     vi.useFakeTimers();
     try {
       searchParams = new URLSearchParams("code=abc123");
+      confirmAdultInThisTab();
       mockedApi.post.mockReturnValue(new Promise(() => {}));
 
-      render(<GitHubButtonComponent labels={{ idle: "GitHub", busy: "Autenticando…", slow: "O servidor está iniciando." }} />);
+      render(
+        <GitHubButtonComponent
+          labels={{ idle: "GitHub", busy: "Autenticando…", slow: "O servidor está iniciando.", adultMissing: "" }}
+        />,
+      );
 
       const button = screen.getByRole("button");
       expect(button).toHaveTextContent("Autenticando…");
