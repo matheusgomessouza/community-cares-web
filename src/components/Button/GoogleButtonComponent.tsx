@@ -9,6 +9,7 @@ import { useSlowNotice } from "@/components/Button/useSlowNotice";
 import { CodeResponse, useGoogleLogin } from "@react-oauth/google";
 import api, { AUTH_TIMEOUT_MS } from "@/lib/api";
 import { ADULT_TEXT_VERSION } from "@/lib/legal";
+import { clearPendingSignOut, finishPendingSignOut } from "@/lib/pendingSignOut";
 
 import * as interfaces from "@/interfaces/index";
 
@@ -41,6 +42,9 @@ export function GoogleButtonComponent({
       if (code) {
         try {
           setIsAuthenticating(true);
+          // A pending sign-out must reach the server before the new session
+          // replaces the old cookie.
+          await finishPendingSignOut();
 
           await api.post(
             `/users/authenticate/google`,
@@ -53,6 +57,9 @@ export function GoogleButtonComponent({
             { timeout: AUTH_TIMEOUT_MS },
           );
 
+          // The new cookie replaced the old one, so a resend of the old
+          // sign-out would delete the new session.
+          clearPendingSignOut();
           await api.get("/auth/me", { timeout: AUTH_TIMEOUT_MS });
           router.push("/location");
         } catch (error) {

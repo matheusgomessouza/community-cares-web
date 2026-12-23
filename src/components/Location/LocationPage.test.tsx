@@ -7,6 +7,7 @@ import { LocationPage as Location } from './LocationPage';
 import { renderWithIntl } from '@/test/intl';
 import { axe } from 'jest-axe';
 import api from '@/lib/api';
+import { PENDING_SIGN_OUT_KEY, clearPendingSignOut } from '@/lib/pendingSignOut';
 import { storageService } from '@/services/StorageService';
 
 // Mock dependencies
@@ -76,6 +77,8 @@ vi.mock('@/i18n/navigation', () => ({
 describe('Location Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
+    clearPendingSignOut();
   });
 
   afterEach(() => {
@@ -139,6 +142,16 @@ describe('Location Page', () => {
       await waitFor(() => {
         expect(api.get).toHaveBeenCalledWith('/auth/me');
       });
+    });
+
+    it('does not ask for the user while a sign-out is pending', async () => {
+      window.localStorage.setItem(PENDING_SIGN_OUT_KEY, '1');
+      vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
+
+      renderWithIntl(<Location />, { locale: 'en' });
+
+      expect(await screen.findByLabelText('Location name')).toBeInTheDocument();
+      expect(api.get).not.toHaveBeenCalledWith('/auth/me');
     });
 
     it('should handle user data fetch error gracefully', async () => {
