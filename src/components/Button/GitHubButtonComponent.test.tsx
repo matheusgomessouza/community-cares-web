@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
   useSearchParams: () => ({
     get: (name: string) => searchParams.get(name),
+    has: (name: string) => searchParams.has(name),
   }),
 }));
 
@@ -300,6 +301,40 @@ describe("Authorization component", () => {
       await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
       expect(mockedApi.post).not.toHaveBeenCalled();
       expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+    });
+
+    test("after a return with an empty code", async () => {
+      window.history.replaceState({}, "", "/sign-in?code=");
+      searchParams = new URLSearchParams("code=");
+      sessionStorage.setItem("github_code_verifier", "verifier-123");
+      const { onReturnClosed, seen } = watchReturnClosed();
+
+      render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+      await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+      expect(mockedApi.post).not.toHaveBeenCalled();
+      expect(seen).toEqual([{ verifier: null, adult: null, url: "http://localhost:3000/sign-in" }]);
+    });
+
+    test("when the browser blocks sessionStorage", async () => {
+      window.history.replaceState({}, "", "/sign-in?error=access_denied");
+      searchParams = new URLSearchParams("error=access_denied");
+      const blocked = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      });
+      try {
+        const urls: string[] = [];
+        const onReturnClosed = vi.fn(() => {
+          urls.push(window.location.href);
+        });
+        render(<GitHubButtonComponent onReturnClosed={onReturnClosed} />);
+
+        await waitFor(() => expect(onReturnClosed).toHaveBeenCalledTimes(1));
+        expect(blocked).toHaveBeenCalled();
+        expect(urls).toEqual(["http://localhost:3000/sign-in"]);
+      } finally {
+        blocked.mockRestore();
+      }
     });
 
     test("not after a successful sign-in, because the page leaves for /location", async () => {

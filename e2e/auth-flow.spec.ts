@@ -156,6 +156,16 @@ test.describe('Authentication Flow', () => {
       }
     });
 
+    test('enables Google after a GitHub return with an empty code', async ({ page }) => {
+      const loads = await watchGoogleScript(page);
+
+      await page.goto('/?code=');
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect.poll(async () => (await loads()).length).toBeGreaterThan(0);
+      await page.getByRole('checkbox', { name: 'I confirm that I am 18 or older' }).check();
+      await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+    });
+
     test('loads the Google script only after it clears a GitHub error return', async ({ page }) => {
       const loads = await watchGoogleScript(page);
       await page.addInitScript(() => sessionStorage.setItem('github_code_verifier', 'e2e-verifier'));

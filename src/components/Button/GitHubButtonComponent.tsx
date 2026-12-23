@@ -43,8 +43,14 @@ type ButtonLabels = { idle: string; busy: string; slow: string; adultMissing: st
 // PKCE verifier and the 18+ confirmation. The sign-in page loads the Google
 // script only after this, so that script cannot read them.
 function closeGithubReturn() {
-  sessionStorage.removeItem("github_code_verifier");
-  sessionStorage.removeItem(ADULT_CONFIRMATION_KEY);
+  try {
+    sessionStorage.removeItem("github_code_verifier");
+    sessionStorage.removeItem(ADULT_CONFIRMATION_KEY);
+  } catch {
+    // A browser that blocks sessionStorage holds no verifier, and the Google
+    // script cannot read the storage either. The URL must still be cleaned,
+    // or the Google button stays disabled.
+  }
   window.history.replaceState({}, document.title, withoutOAuthParams(window.location.href));
 }
 
@@ -182,8 +188,9 @@ export function GitHubButtonComponent({
     if (params.get("code")) {
       processedRef.current = true;
       authenticateWithGithub();
-    } else if (params.get("error")) {
-      // GitHub refused the sign-in, or the user cancelled it there.
+    } else if (params.has("code") || params.has("error")) {
+      // GitHub refused the sign-in, or the user cancelled it there. An empty
+      // code has nothing to exchange, but the page still waits for this close.
       processedRef.current = true;
       closeGithubReturn();
       onReturnClosed?.();
