@@ -1,6 +1,6 @@
 # Termos de Uso do Community Cares
 
-**Versão:** 2026-12-23
+**Versão:** 2026-12-27
 
 Estes Termos regulam o uso do aplicativo e do site Community Cares. Ao criar uma conta ou usar o serviço, você aceita estes Termos e a [Política de Privacidade](/privacy).
 
@@ -47,7 +47,15 @@ O serviço é só para pessoas com 18 anos ou mais. No login do aplicativo e no 
 - Um administrador analisa cada sugestão. Podemos editar ou recusar uma sugestão.
 - Ao enviar uma sugestão, você nos dá licença gratuita, não exclusiva e por prazo indeterminado para publicar, editar e mostrar o conteúdo no serviço. Você declara que tem o direito de enviar a foto.
 
-## 8. Uso aceitável
+## 8. Assistente de IA
+
+- O aplicativo tem uma página de perguntas e respostas com um assistente de inteligência artificial. As perguntas comuns sugeridas na tela são respondidas no próprio aparelho, com o texto aprovado do FAQ, sem usar um modelo nem a cota do modelo. Só as perguntas digitadas vão para um modelo.
+- Quando você digita uma pergunta, o texto vai para provedores externos de modelos de IA: a Groq e, como alternativa, os modelos gratuitos da OpenRouter. Não enviamos a sua posição.
+- Os provedores dos modelos gratuitos da OpenRouter podem guardar o texto e usá-lo. Não digite dados pessoais na pergunta.
+- O Community Cares não guarda o texto das perguntas nem o texto das respostas. O servidor guarda uma contagem diária de perguntas por usuário só para o dia UTC atual. Ele apaga as contagens mais antigas quando o servidor inicia ou na próxima pergunta, e apaga a sua contagem quando você exclui a conta.
+- Um modelo gera as respostas, e elas podem conter erros. Confirme as informações com o local antes de ir.
+
+## 9. Uso aceitável
 
 Você não pode:
 
@@ -57,28 +65,28 @@ Você não pode:
 - usar robôs, automação ou outros meios para gerar eventos, conquistas ou pontos;
 - sobrecarregar, atacar ou tentar interromper o serviço.
 
-## 9. Propriedade intelectual
+## 10. Propriedade intelectual
 
 A marca, o nome e o conteúdo do Community Cares pertencem a nós ou a quem nos licenciou. Os componentes de código aberto seguem as licenças deles. Os dados dos mapas pertencem aos provedores de mapa.
 
-## 10. Responsabilidade
+## 11. Responsabilidade
 
 - Oferecemos o serviço no estado em que se encontra, sem garantia de que as informações dos locais estejam completas ou atualizadas, e sem garantia de funcionamento contínuo.
 - Na medida permitida pela lei, não respondemos por danos causados por informações de locais enviadas por terceiros, por decisões tomadas com base nelas, ou por falhas de provedores externos.
 - Nada nestes Termos limita os direitos que a lei brasileira garante a você, como os do Código de Defesa do Consumidor.
 
-## 11. Suspensão e encerramento
+## 12. Suspensão e encerramento
 
 Podemos suspender ou excluir uma conta que viole estes Termos ou a lei. Você pode deixar de usar o serviço e excluir a conta quando quiser.
 
-## 12. Alterações destes Termos
+## 13. Alterações destes Termos
 
 Podemos atualizar estes Termos. A versão no topo mostra a data da última alteração. Se uma mudança for relevante, avisamos no aplicativo ou no site antes de ela valer. Se você continuar usando o serviço depois disso, você aceita a nova versão.
 
-## 13. Lei e foro
+## 14. Lei e foro
 
 Estes Termos seguem a lei brasileira. Fica eleito o foro do seu domicílio para resolver qualquer conflito.
 
-## 14. Contato
+## 15. Contato
 
 Dúvidas, denúncias sobre apelidos ou locais, e pedidos: matheuscoworking@outlook.com.

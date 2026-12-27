@@ -1,6 +1,6 @@
 # Community Cares Terms of Use
 
-**Version:** 2026-12-23
+**Version:** 2026-12-27
 
 These Terms govern the use of the Community Cares app and website. When you create an account or use the service, you accept these Terms and the [Privacy Policy](/privacy). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -47,7 +47,15 @@ The service is only for people aged 18 or older. At the app sign-in and at the w
 - An admin reviews each suggestion. We can edit or refuse a suggestion.
 - When you send a suggestion, you give us a free, non-exclusive and indefinite license to publish, edit and show the content in the service. You declare that you have the right to send the photo.
 
-## 8. Acceptable use
+## 8. AI assistant
+
+- The app has a questions and answers page with an AI assistant. The common-question chips answer on the device from the approved FAQ text; they use no model and no model quota. Only typed questions go to a model.
+- When you type a question, the text goes to third-party AI model providers: Groq and, as fallback, the OpenRouter free models. We do not send your position.
+- The providers of the OpenRouter free models can keep the text and use it. Do not type personal data in a question.
+- Community Cares does not store the question text or the answer text. The server keeps a daily count of questions per user only for the current UTC day. It deletes older counts when the server starts or at the next question, and it deletes your count when you delete your account.
+- A model generates the answers, and they can contain errors. Check the information with the place before you go.
+
+## 9. Acceptable use
 
 You must not:
 
@@ -57,28 +65,28 @@ You must not:
 - use bots, automation or other means to generate events, achievements or points;
 - overload, attack or try to interrupt the service.
 
-## 9. Intellectual property
+## 10. Intellectual property
 
 The Community Cares brand, name and content belong to us or to those who licensed them to us. Open-source components follow their own licenses. Map data belongs to the map providers.
 
-## 10. Liability
+## 11. Liability
 
 - We offer the service as is, with no guarantee that place information is complete or up to date, and no guarantee of continuous operation.
 - To the extent the law allows, we are not liable for damage caused by place information sent by third parties, by decisions based on it, or by failures of external providers.
 - Nothing in these Terms limits the rights that Brazilian law gives you, such as those of the Consumer Protection Code.
 
-## 11. Suspension and termination
+## 12. Suspension and termination
 
 We can suspend or delete an account that breaks these Terms or the law. You can stop using the service and delete your account whenever you want.
 
-## 12. Changes to these Terms
+## 13. Changes to these Terms
 
 We may update these Terms. The version at the top shows the date of the last change. If a change is relevant, we announce it in the app or on the website before it takes effect. If you continue to use the service after that, you accept the new version.
 
-## 13. Law and venue
+## 14. Law and venue
 
 These Terms follow Brazilian law. The courts of your place of residence settle any dispute.
 
-## 14. Contact
+## 15. Contact
 
 Questions, reports about nicknames or places, and requests: matheuscoworking@outlook.com.
