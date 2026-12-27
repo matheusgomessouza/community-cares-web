@@ -1,6 +1,6 @@
 # Política de Privacidade do Community Cares
 
-**Versão:** 2026-12-23
+**Versão:** 2026-12-27
 
 Esta Política explica quais dados pessoais o Community Cares trata, por que trata, com quem compartilha e como você exerce os seus direitos. Ela segue a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).
 
@@ -72,7 +72,7 @@ No site, você pode sugerir um local: nome, tipo, endereço, contato, coordenada
 
 ### 2.8 Registros técnicos
 
-O servidor registra cada requisição: endereço IP, data e hora, método, rota, código de resposta e cabeçalhos técnicos, como o navegador. Os registros removem tokens, senhas e cookies. Usamos esses registros para segurança, prevenção de abuso e correção de erros.
+O servidor registra cada requisição: endereço IP, data e hora, método, rota, código de resposta e cabeçalhos técnicos, como o navegador. Os registros removem tokens, senhas e cookies, e não guardam o texto das perguntas nem o texto das respostas. Usamos esses registros para segurança, prevenção de abuso e correção de erros.
 
 ### 2.9 Estatísticas do site
 
@@ -81,6 +81,18 @@ O site usa o Vercel Web Analytics, para contar visitas de forma agregada, e o Ve
 ### 2.10 Administradores
 
 Para as pessoas que administram o serviço, guardamos nome, usuário, e-mail e senha (como hash, nunca em texto puro). O e-mail serve para a redefinição de senha.
+
+### 2.11 Assistente de IA
+
+O aplicativo tem uma página de perguntas e respostas com um assistente de inteligência artificial. As perguntas comuns sugeridas na tela são respondidas no próprio aparelho, com o texto aprovado do FAQ, sem usar um modelo nem a cota do modelo. Só as perguntas digitadas vão para um modelo.
+
+Quando você digita uma pergunta, o aplicativo envia o texto ao servidor. O servidor envia o texto a provedores externos de modelos de IA: a Groq e, como alternativa, os modelos gratuitos da OpenRouter. O modelo recebe os fatos do projeto e os locais aprovados. Não enviamos a sua posição.
+
+Os termos da Groq não permitem que ela use o texto para treinar nem ajustar modelos. Por padrão, a Groq não retém dados de clientes para requisições de inferência. A Groq pode registrar as entradas por até 30 dias para verificações de confiabilidade ou abuso.
+
+Os provedores dos modelos gratuitos da OpenRouter podem guardar o texto e usá-lo. Não digite dados pessoais na pergunta.
+
+O Community Cares não guarda o texto das perguntas nem o texto das respostas. O servidor guarda uma contagem diária de perguntas por usuário só para o dia UTC atual. Ele apaga as contagens mais antigas quando o servidor inicia ou na próxima pergunta. Ele apaga a sua contagem quando você exclui a conta.
 
 ## 3. Finalidades e bases legais
 
@@ -91,6 +103,7 @@ Para as pessoas que administram o serviço, guardamos nome, usuário, e-mail e s
 | Mostrar você no ranking público | Apelido, pontos e posição | Consentimento (art. 7º, I) |
 | Provar o seu consentimento para o ranking | Registro de liga e desliga, com a versão do texto | Exercício regular de direitos (art. 7º, VI) |
 | Publicar locais sugeridos | Sugestões de locais | Execução de contrato (art. 7º, V) |
+| Responder às perguntas digitadas com o assistente de IA | Texto das perguntas digitadas (enviado ao provedor, não guardado pelo Community Cares) e contagem diária de perguntas | Execução de contrato (art. 7º, V) |
 | Segurança, limites contra abuso e correção de erros | Registros técnicos | Legítimo interesse (art. 7º, IX) |
 | Entender o uso e o desempenho do site de forma agregada | Estatísticas do site | Legítimo interesse (art. 7º, IX) |
 | Operar o painel administrativo | Dados de administradores | Execução de contrato (art. 7º, V) |
@@ -110,6 +123,8 @@ Não vendemos dados pessoais e não mostramos publicidade. Compartilhamos dados 
 | Provedor de e-mail (SMTP) | E-mail de redefinição de senha dos administradores |
 | GitHub e Google | Login. Esses provedores tratam os seus dados conforme as políticas deles. |
 | Google (Google Maps) e Apple (Apple Maps) | Mapa do aplicativo, e mapa da página de sugestão do site (Google Maps) |
+| Groq | Modelos de IA do assistente (primeiro provedor): recebe o texto das perguntas digitadas para gerar as respostas |
+| OpenRouter e os provedores dos modelos gratuitos | Modelos de IA do assistente (alternativa): recebem o texto das perguntas digitadas para gerar as respostas. Os provedores dos modelos gratuitos podem guardar o texto e usá-lo. |
 
 Também podemos compartilhar dados quando a lei exigir ou por ordem de autoridade competente.
 
@@ -123,11 +138,13 @@ Alguns provedores guardam ou tratam dados fora do Brasil, como nos Estados Unido
 |---|---|
 | Conta, conquistas, uso, apelido e registros de consentimento | Até a exclusão da conta |
 | Sessão | Até o servidor receber o pedido de saída ou até a expiração, em no máximo 30 dias |
+| Contagem diária de perguntas | O servidor guarda a contagem só para o dia UTC atual. Ele apaga as contagens mais antigas quando o servidor inicia ou na próxima pergunta, e apaga a sua contagem quando você exclui a conta. |
+| Texto das perguntas e das respostas | O Community Cares não guarda. O provedor de IA trata o texto conforme os termos dele. |
 | Sugestão de local | Até a análise. Um local aprovado fica público, sem ligação com a sua conta. |
 | Registros técnicos | Pelo prazo de retenção do provedor de hospedagem, no máximo 6 meses |
 | Estatísticas do site | Agregadas e sem identificação, conforme o Vercel Web Analytics e o Vercel Speed Insights |
 
-Quando você exclui a conta no aplicativo, o servidor apaga na hora a conta, as conquistas, os dados de uso, o apelido, os registros de consentimento e todas as sessões, inclusive as do site. As sugestões de locais perdem a ligação com a sua conta. As cópias de segurança do provedor de banco de dados podem manter dados por um período curto, até a rotação delas.
+Quando você exclui a conta no aplicativo, o servidor apaga na hora a conta, as conquistas, os dados de uso, o apelido, os registros de consentimento, a contagem diária de perguntas e todas as sessões, inclusive as do site. As sugestões de locais perdem a ligação com a sua conta. As cópias de segurança do provedor de banco de dados podem manter dados por um período curto, até a rotação delas.
 
 ## 7. Os seus direitos
 

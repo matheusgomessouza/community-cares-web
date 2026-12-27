@@ -1,6 +1,6 @@
 # Community Cares Privacy Policy
 
-**Version:** 2026-12-23
+**Version:** 2026-12-27
 
 This Policy explains which personal data Community Cares processes, why, with whom it is shared and how you can use your rights. It follows the Brazilian General Data Protection Law (LGPD — Law No. 13,709/2018). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -72,7 +72,7 @@ On the website, you can suggest a place: name, type, address, contact, coordinat
 
 ### 2.8 Technical logs
 
-The server logs each request: IP address, date and time, method, route, response code and technical headers, such as the browser. The logs remove tokens, passwords and cookies. We use these logs for security, abuse prevention and error fixing.
+The server logs each request: IP address, date and time, method, route, response code and technical headers, such as the browser. The logs remove tokens, passwords and cookies, and do not keep the question text or the answer text. We use these logs for security, abuse prevention and error fixing.
 
 ### 2.9 Website statistics
 
@@ -81,6 +81,18 @@ The website uses Vercel Web Analytics, to count visits in aggregate, and Vercel 
 ### 2.10 Admins
 
 For the people who administer the service, we store name, username, e-mail and password (as a hash, never in plain text). The e-mail is used for password reset.
+
+### 2.11 AI assistant
+
+The app has a questions and answers page with an AI assistant. The common-question chips answer on the device from the approved FAQ text; they use no model and no model quota. Only typed questions go to a model.
+
+When you type a question, the app sends the text to the server. The server sends the text to third-party AI model providers: Groq and, as fallback, the OpenRouter free models. The model receives the project facts and the approved places. We do not send your position.
+
+The Groq terms do not permit Groq to use the text for training or fine-tuning. By default, Groq does not retain customer data for inference requests. Groq can log inputs for up to 30 days for reliability or abuse checks.
+
+The providers of the OpenRouter free models can keep the text and use it. Do not type personal data in a question.
+
+Community Cares does not store the question text or the answer text. The server keeps a daily count of questions per user only for the current UTC day. It deletes older counts when the server starts or at the next question. It deletes your count when you delete your account.
 
 ## 3. Purposes and legal bases
 
@@ -91,6 +103,7 @@ For the people who administer the service, we store name, username, e-mail and p
 | Show you in the public ranking | Nickname, points and position | Consent (art. 7, I) |
 | Prove your consent for the ranking | On and off records, with the text version | Regular exercise of rights (art. 7, VI) |
 | Publish suggested places | Place suggestions | Performance of a contract (art. 7, V) |
+| Answer the questions you type with the AI assistant | Typed question text (sent to the provider, not stored by Community Cares) and daily question count | Performance of a contract (art. 7, V) |
 | Security, abuse limits and error fixing | Technical logs | Legitimate interest (art. 7, IX) |
 | Understand website use and performance in aggregate | Website statistics | Legitimate interest (art. 7, IX) |
 | Operate the admin panel | Admin data | Performance of a contract (art. 7, V) |
@@ -110,6 +123,8 @@ We do not sell personal data and we do not show ads. We share data only with the
 | E-mail provider (SMTP) | Password reset e-mail for admins |
 | GitHub and Google | Sign-in. These providers process your data under their own policies. |
 | Google (Google Maps) and Apple (Apple Maps) | App map, and the map of the website suggestion page (Google Maps) |
+| Groq | AI model provider for the assistant (first provider): receives the typed question text to generate the answers |
+| OpenRouter and the providers of its free models | AI model providers for the assistant (fallback): receive the typed question text to generate the answers. The providers of the free models can keep the text and use it. |
 
 We may also share data when the law requires it or by order of a competent authority.
 
@@ -123,11 +138,13 @@ Some providers store or process data outside Brazil, such as in the United State
 |---|---|
 | Account, achievements, use, nickname and consent records | Until the account is deleted |
 | Session | Until the server receives the sign-out request or until it expires, in 30 days at most |
+| Daily question count | The server keeps it only for the current UTC day. It deletes older counts when the server starts or at the next question, and deletes your count when you delete your account. |
+| Question text and answer text | Community Cares does not store it. The AI provider processes the text under its terms. |
 | Place suggestion | Until the review. An approved place stays public, with no link to your account. |
 | Technical logs | For the hosting provider's retention period, 6 months at most |
 | Website statistics | Aggregated and not identified, under Vercel Web Analytics and Vercel Speed Insights |
 
-When you delete your account in the app, the server immediately deletes the account, achievements, use data, nickname, consent records and all sessions, including website sessions. Place suggestions lose their link to your account. The database provider's backups can keep data for a short period, until they rotate.
+When you delete your account in the app, the server immediately deletes the account, achievements, use data, nickname, consent records, the daily question count and all sessions, including website sessions. Place suggestions lose their link to your account. The database provider's backups can keep data for a short period, until they rotate.
 
 ## 7. Your rights
 
