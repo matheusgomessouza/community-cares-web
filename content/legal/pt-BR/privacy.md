@@ -1,6 +1,6 @@
 # Política de Privacidade do Community Cares
 
-**Versão:** 2026-12-27
+**Versão:** 2026-12-31
 
 Esta Política explica quais dados pessoais o Community Cares trata, por que trata, com quem compartilha e como você exerce os seus direitos. Ela segue a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).
 
@@ -56,7 +56,11 @@ O ranking mostra os 10 primeiros e a sua posição. Ele não mostra a sua lista 
 
 ### 2.5 Localização do aparelho
 
-Com a sua permissão, o aplicativo usa a localização do aparelho para mostrar onde você está no mapa. A localização fica no aparelho: o nosso servidor não recebe nem guarda a sua posição. O mapa do aplicativo é fornecido pelo Google Maps no Android e pelo Apple Maps no iOS. No site, a página de sugestão de local usa o Google Maps para você marcar o local. Esses provedores recebem dados técnicos do aparelho ou do navegador, como o endereço IP, para desenhar o mapa, conforme as políticas deles.
+Com a sua permissão, o aplicativo usa a localização do aparelho para mostrar onde você está no mapa. Fora do pedido de rota, a localização fica no aparelho, e o nosso servidor não recebe a sua posição.
+
+Quando você pede uma rota até um local, o aplicativo envia ao nosso servidor a sua posição naquele momento, o local escolhido, o modo (a pé, carro ou transporte público) e o idioma. O servidor envia a sua posição e as coordenadas do local ao Google (Routes API), que calcula a rota. O servidor devolve a rota ao aplicativo e não guarda a sua posição nem a rota, nem nos registros técnicos.
+
+O mapa do aplicativo é fornecido pelo Google Maps no Android e pelo Apple Maps no iOS. No site, a página de sugestão de local usa o Google Maps para você marcar o local. Esses provedores recebem dados técnicos do aparelho ou do navegador, como o endereço IP, para desenhar o mapa, conforme as políticas deles. O Google trata a posição enviada para a rota conforme os termos dele.
 
 ### 2.6 Sugestões de locais
 
@@ -72,7 +76,7 @@ No site, você pode sugerir um local: nome, tipo, endereço, contato, coordenada
 
 ### 2.8 Registros técnicos
 
-O servidor registra cada requisição: endereço IP, data e hora, método, rota, código de resposta e cabeçalhos técnicos, como o navegador. Os registros removem tokens, senhas e cookies, e não guardam o texto das perguntas nem o texto das respostas. Usamos esses registros para segurança, prevenção de abuso e correção de erros.
+O servidor registra cada requisição: endereço IP, data e hora, método, rota, código de resposta e cabeçalhos técnicos, como o navegador. Os registros removem tokens, senhas e cookies, e não guardam o texto das perguntas, o texto das respostas nem a posição enviada para a rota. Usamos esses registros para segurança, prevenção de abuso e correção de erros.
 
 ### 2.9 Estatísticas do site
 
@@ -104,6 +108,7 @@ O Community Cares não guarda o texto das perguntas nem o texto das respostas. O
 | Provar o seu consentimento para o ranking | Registro de liga e desliga, com a versão do texto | Exercício regular de direitos (art. 7º, VI) |
 | Publicar locais sugeridos | Sugestões de locais | Execução de contrato (art. 7º, V) |
 | Responder às perguntas digitadas com o assistente de IA | Texto das perguntas digitadas (enviado ao provedor, não guardado pelo Community Cares) e contagem diária de perguntas | Execução de contrato (art. 7º, V) |
+| Traçar a rota até um local, quando você pede | Posição do aparelho no momento do pedido e local escolhido (enviados ao Google, não guardados pelo Community Cares) e contagem de pedidos por hora | Execução de contrato (art. 7º, V) |
 | Segurança, limites contra abuso e correção de erros | Registros técnicos | Legítimo interesse (art. 7º, IX) |
 | Entender o uso e o desempenho do site de forma agregada | Estatísticas do site | Legítimo interesse (art. 7º, IX) |
 | Operar o painel administrativo | Dados de administradores | Execução de contrato (art. 7º, V) |
@@ -123,6 +128,7 @@ Não vendemos dados pessoais e não mostramos publicidade. Compartilhamos dados 
 | Provedor de e-mail (SMTP) | E-mail de redefinição de senha dos administradores |
 | GitHub e Google | Login. Esses provedores tratam os seus dados conforme as políticas deles. |
 | Google (Google Maps) e Apple (Apple Maps) | Mapa do aplicativo, e mapa da página de sugestão do site (Google Maps) |
+| Google (Routes API) | Cálculo das rotas do aplicativo: recebe a posição do aparelho e as coordenadas do local quando você pede uma rota |
 | Groq | Modelos de IA do assistente (primeiro provedor): recebe o texto das perguntas digitadas para gerar as respostas |
 | OpenRouter e os provedores dos modelos gratuitos | Modelos de IA do assistente (alternativa): recebem o texto das perguntas digitadas para gerar as respostas. Os provedores dos modelos gratuitos podem guardar o texto e usá-lo. |
 
@@ -140,6 +146,8 @@ Alguns provedores guardam ou tratam dados fora do Brasil, como nos Estados Unido
 | Sessão | Até o servidor receber o pedido de saída ou até a expiração, em no máximo 30 dias |
 | Contagem diária de perguntas | O servidor guarda a contagem só para o dia UTC atual. Ele apaga as contagens mais antigas quando o servidor inicia ou na próxima pergunta, e apaga a sua contagem quando você exclui a conta. |
 | Texto das perguntas e das respostas | O Community Cares não guarda. O provedor de IA trata o texto conforme os termos dele. |
+| Posição e rota | O Community Cares não guarda. O Google trata a posição conforme os termos dele. |
+| Contagem de pedidos de rota | O servidor guarda a contagem só na memória, para limitar o uso, e a apaga no máximo 2 horas depois do último pedido. |
 | Sugestão de local | Até a análise. Um local aprovado fica público, sem ligação com a sua conta. |
 | Registros técnicos | Pelo prazo de retenção do provedor de hospedagem, no máximo 6 meses |
 | Estatísticas do site | Agregadas e sem identificação, conforme o Vercel Web Analytics e o Vercel Speed Insights |

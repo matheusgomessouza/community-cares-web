@@ -22,7 +22,7 @@ describe("LegalDocument", () => {
       screen.getByRole("heading", { level: 1, name: "Política de Privacidade do Community Cares" }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(12);
-    expect(screen.getByText("2026-12-27")).toBeInTheDocument();
+    expect(screen.getByText("2026-12-31")).toBeInTheDocument();
   });
 
   it("renders the tables with column headers", () => {
