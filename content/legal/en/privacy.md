@@ -147,7 +147,7 @@ Some providers store or process data outside Brazil, such as in the United State
 | Daily question count | The server keeps it only for the current UTC day. It deletes older counts when the server starts or at the next question, and deletes your count when you delete your account. |
 | Question text and answer text | Community Cares does not store it. The AI provider processes the text under its terms. |
 | Position and route | Community Cares does not store them. Google processes the position under its terms. |
-| Route request count | The server keeps the count only in memory, for 1 hour at most, to limit use. |
+| Route request count | The server keeps the count only in memory, to limit use, and deletes it 2 hours after the last request at most. |
 | Place suggestion | Until the review. An approved place stays public, with no link to your account. |
 | Technical logs | For the hosting provider's retention period, 6 months at most |
 | Website statistics | Aggregated and not identified, under Vercel Web Analytics and Vercel Speed Insights |

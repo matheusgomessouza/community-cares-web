@@ -147,7 +147,7 @@ Alguns provedores guardam ou tratam dados fora do Brasil, como nos Estados Unido
 | Contagem diária de perguntas | O servidor guarda a contagem só para o dia UTC atual. Ele apaga as contagens mais antigas quando o servidor inicia ou na próxima pergunta, e apaga a sua contagem quando você exclui a conta. |
 | Texto das perguntas e das respostas | O Community Cares não guarda. O provedor de IA trata o texto conforme os termos dele. |
 | Posição e rota | O Community Cares não guarda. O Google trata a posição conforme os termos dele. |
-| Contagem de pedidos de rota | O servidor guarda a contagem só na memória, por no máximo 1 hora, para limitar o uso. |
+| Contagem de pedidos de rota | O servidor guarda a contagem só na memória, para limitar o uso, e a apaga no máximo 2 horas depois do último pedido. |
 | Sugestão de local | Até a análise. Um local aprovado fica público, sem ligação com a sua conta. |
 | Registros técnicos | Pelo prazo de retenção do provedor de hospedagem, no máximo 6 meses |
 | Estatísticas do site | Agregadas e sem identificação, conforme o Vercel Web Analytics e o Vercel Speed Insights |
