@@ -1,6 +1,6 @@
 # Community Cares Privacy Policy
 
-**Version:** 2026-12-27
+**Version:** 2026-12-31
 
 This Policy explains which personal data Community Cares processes, why, with whom it is shared and how you can use your rights. It follows the Brazilian General Data Protection Law (LGPD — Law No. 13,709/2018). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -56,7 +56,11 @@ The ranking shows the top 10 and your position. It does not show your list of ac
 
 ### 2.5 Device location
 
-With your permission, the app uses your device location to show where you are on the map. The location stays on the device: our server does not receive or store your position. The app map is provided by Google Maps on Android and by Apple Maps on iOS. On the website, the place suggestion page uses Google Maps so that you can mark the place. These providers receive technical data from the device or browser, such as the IP address, to draw the map, under their policies.
+With your permission, the app uses your device location to show where you are on the map. Except for a route request, the location stays on the device, and our server does not receive your position.
+
+When you ask for a route to a place, the app sends our server your position at that moment, the chosen place, the mode (on foot, car or public transport) and the language. The server sends your position and the place coordinates to Google (Routes API), which calculates the route. The server returns the route to the app and does not store your position or the route, not even in the technical logs.
+
+The app map is provided by Google Maps on Android and by Apple Maps on iOS. On the website, the place suggestion page uses Google Maps so that you can mark the place. These providers receive technical data from the device or browser, such as the IP address, to draw the map, under their policies. Google processes the position sent for a route under its terms.
 
 ### 2.6 Place suggestions
 
@@ -72,7 +76,7 @@ On the website, you can suggest a place: name, type, address, contact, coordinat
 
 ### 2.8 Technical logs
 
-The server logs each request: IP address, date and time, method, route, response code and technical headers, such as the browser. The logs remove tokens, passwords and cookies, and do not keep the question text or the answer text. We use these logs for security, abuse prevention and error fixing.
+The server logs each request: IP address, date and time, method, route, response code and technical headers, such as the browser. The logs remove tokens, passwords and cookies, and do not keep the question text, the answer text or the position sent for a route. We use these logs for security, abuse prevention and error fixing.
 
 ### 2.9 Website statistics
 
@@ -104,6 +108,7 @@ Community Cares does not store the question text or the answer text. The server 
 | Prove your consent for the ranking | On and off records, with the text version | Regular exercise of rights (art. 7, VI) |
 | Publish suggested places | Place suggestions | Performance of a contract (art. 7, V) |
 | Answer the questions you type with the AI assistant | Typed question text (sent to the provider, not stored by Community Cares) and daily question count | Performance of a contract (art. 7, V) |
+| Draw the route to a place, when you ask for it | Device position at the time of the request and the chosen place (sent to Google, not stored by Community Cares), and the hourly count of requests | Performance of a contract (art. 7, V) |
 | Security, abuse limits and error fixing | Technical logs | Legitimate interest (art. 7, IX) |
 | Understand website use and performance in aggregate | Website statistics | Legitimate interest (art. 7, IX) |
 | Operate the admin panel | Admin data | Performance of a contract (art. 7, V) |
@@ -123,6 +128,7 @@ We do not sell personal data and we do not show ads. We share data only with the
 | E-mail provider (SMTP) | Password reset e-mail for admins |
 | GitHub and Google | Sign-in. These providers process your data under their own policies. |
 | Google (Google Maps) and Apple (Apple Maps) | App map, and the map of the website suggestion page (Google Maps) |
+| Google (Routes API) | Route calculation in the app: receives the device position and the place coordinates when you ask for a route |
 | Groq | AI model provider for the assistant (first provider): receives the typed question text to generate the answers |
 | OpenRouter and the providers of its free models | AI model providers for the assistant (fallback): receive the typed question text to generate the answers. The providers of the free models can keep the text and use it. |
 
@@ -140,6 +146,8 @@ Some providers store or process data outside Brazil, such as in the United State
 | Session | Until the server receives the sign-out request or until it expires, in 30 days at most |
 | Daily question count | The server keeps it only for the current UTC day. It deletes older counts when the server starts or at the next question, and deletes your count when you delete your account. |
 | Question text and answer text | Community Cares does not store it. The AI provider processes the text under its terms. |
+| Position and route | Community Cares does not store them. Google processes the position under its terms. |
+| Route request count | The server keeps the count only in memory, for 1 hour at most, to limit use. |
 | Place suggestion | Until the review. An approved place stays public, with no link to your account. |
 | Technical logs | For the hosting provider's retention period, 6 months at most |
 | Website statistics | Aggregated and not identified, under Vercel Web Analytics and Vercel Speed Insights |

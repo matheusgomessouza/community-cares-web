@@ -1,6 +1,6 @@
 # Community Cares Terms of Use
 
-**Version:** 2026-12-27
+**Version:** 2026-12-31
 
 These Terms govern the use of the Community Cares app and website. When you create an account or use the service, you accept these Terms and the [Privacy Policy](/privacy). If this translation and the Portuguese version differ, the Portuguese version prevails.
 
@@ -13,6 +13,7 @@ Community Cares is offered by MATHEUS GOMES DE SOUZA CONSULTORIA EM TECNOLOGIA D
 Community Cares is a non-profit project. It shows, on a map, places that help people, such as community kitchens and shelters, and lets you suggest new places. It is free to use.
 
 - Place information comes from user suggestions and from our team. Hours, addresses and services can change without notice. Check with the place before you go.
+- When you are signed in, the app draws routes on foot, by car or by public transport to a place. Google calculates the routes. The time, the distance and the departure times are estimates and can change. Follow the road signs and the traffic rules. The number of route requests has a limit.
 - Community Cares is not an emergency service. In an emergency in Brazil, call 190 (Police), 192 (SAMU ambulance) or 193 (Fire Department).
 - We can change, suspend or end features of the service at any time.
 

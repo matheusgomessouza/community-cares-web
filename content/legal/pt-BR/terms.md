@@ -1,6 +1,6 @@
 # Termos de Uso do Community Cares
 
-**Versão:** 2026-12-27
+**Versão:** 2026-12-31
 
 Estes Termos regulam o uso do aplicativo e do site Community Cares. Ao criar uma conta ou usar o serviço, você aceita estes Termos e a [Política de Privacidade](/privacy).
 
@@ -13,6 +13,7 @@ O Community Cares é oferecido por MATHEUS GOMES DE SOUZA CONSULTORIA EM TECNOLO
 O Community Cares é um projeto sem fins lucrativos. Ele mostra, num mapa, locais que ajudam pessoas, como cozinhas comunitárias e abrigos, e permite sugerir novos locais. O uso é gratuito.
 
 - As informações dos locais vêm de sugestões de pessoas usuárias e da nossa equipe. Horários, endereços e serviços podem mudar sem aviso. Confirme com o local antes de ir.
+- Com login, o aplicativo traça rotas a pé, de carro ou de transporte público até um local. O Google calcula as rotas. O tempo, a distância e os horários são estimativas e podem mudar. Siga a sinalização e as regras de trânsito. O número de pedidos de rota tem limite.
 - O Community Cares não é um serviço de emergência. Em emergência, ligue 190 (Polícia), 192 (SAMU) ou 193 (Bombeiros).
 - Podemos mudar, suspender ou encerrar funções do serviço a qualquer momento.
 
