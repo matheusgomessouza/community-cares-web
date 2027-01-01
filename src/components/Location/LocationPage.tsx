@@ -249,6 +249,7 @@ export function LocationPage() {
                 autoComplete="on"
                 aria-invalid={errors.name ? true : undefined}
                 aria-describedby="establishment-name-hint"
+                maxLength={interfaces.LOCATION_NAME_MAX}
                 {...register("name")}
                 placeholder={t("name.placeholder")}
                 className={`${inputClasses} h-12 ${errors.name ? "border-status-danger" : ""}`}
@@ -297,6 +298,7 @@ export function LocationPage() {
                 type="text"
                 autoComplete="on"
                 aria-invalid={errors.address ? true : undefined}
+                maxLength={interfaces.LOCATION_ADDRESS_MAX}
                 {...register("address")}
                 placeholder={t("address.placeholder")}
                 className={`${inputClasses} h-12 ${errors.address ? "border-status-danger" : ""}`}

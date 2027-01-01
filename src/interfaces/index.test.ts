@@ -81,6 +81,11 @@ describe('LocationInputSchema - Zod Validation', () => {
       }
     });
 
+    it('should reject a name above 200 characters and accept 200', () => {
+      expect(LocationInputSchema.safeParse({ ...validData, name: 'n'.repeat(201) }).success).toBe(false);
+      expect(LocationInputSchema.safeParse({ ...validData, name: 'n'.repeat(200) }).success).toBe(true);
+    });
+
     it('should reject missing name', () => {
       const invalidData = { ...validData };
       delete (invalidData as any).name;
@@ -136,6 +141,11 @@ describe('LocationInputSchema - Zod Validation', () => {
       if (!result.success) {
         expect(result.error.issues[0].message).toBe('Required field');
       }
+    });
+
+    it('should reject an address above 500 characters and accept 500', () => {
+      expect(LocationInputSchema.safeParse({ ...validData, address: 'a'.repeat(501) }).success).toBe(false);
+      expect(LocationInputSchema.safeParse({ ...validData, address: 'a'.repeat(500) }).success).toBe(true);
     });
 
     it('should reject missing address', () => {
@@ -333,7 +343,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       expect(result.success).toBe(true);
     });
 
-    it('should handle very long strings', () => {
+    it('should reject a name and an address of 1000 characters', () => {
       const longString = 'A'.repeat(1000);
       const data = {
         ...validData,
@@ -341,7 +351,13 @@ describe('LocationInputSchema - Zod Validation', () => {
         address: longString,
       };
       const result = LocationInputSchema.safeParse(data);
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues.map((issue) => issue.message)).toEqual([
+          'Use up to 200 characters',
+          'Use up to 500 characters',
+        ]);
+      }
     });
   });
 });

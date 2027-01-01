@@ -70,9 +70,18 @@ export interface GoogleAccessTokenProps {
   expiry_date: number;
 }
 
+// The same limits as POST /pending-locations on the server. The inputs stop
+// the typing at these lengths, so the server never answers 400 for a text the
+// form accepted.
+export const LOCATION_NAME_MAX = 200;
+export const LOCATION_ADDRESS_MAX = 500;
+
 export const LocationInputSchema: ZodType<LocationInputProps> = z
   .object({
-    name: z.string().min(1, { message: "Required field" }),
+    name: z
+      .string()
+      .min(1, { message: "Required field" })
+      .max(LOCATION_NAME_MAX, { message: `Use up to ${LOCATION_NAME_MAX} characters` }),
     // A radio group with no choice gives null, not "", so the type error
     // carries the same message as the empty value.
     type: z
@@ -83,7 +92,10 @@ export const LocationInputSchema: ZodType<LocationInputProps> = z
       .min(6, {
         message: "Please select a establishment type",
       }),
-    address: z.string().min(1, { message: "Required field" }),
+    address: z
+      .string()
+      .min(1, { message: "Required field" })
+      .max(LOCATION_ADDRESS_MAX, { message: `Use up to ${LOCATION_ADDRESS_MAX} characters` }),
     telephone: z.string().min(1, { message: "Required field" }),
     coords: z.object({
       latitude: z.coerce
