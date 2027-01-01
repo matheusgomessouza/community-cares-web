@@ -96,6 +96,8 @@ describe('Location Page', () => {
       expect(screen.getByRole('group', { name: 'Location type' })).toBeInTheDocument();
       expect(screen.getAllByRole('radio')).toHaveLength(4);
       expect(screen.getByLabelText('Full address')).toBeInTheDocument();
+      expect(screen.getByLabelText('Location name')).toHaveAttribute('maxLength', '200');
+      expect(screen.getByLabelText('Full address')).toHaveAttribute('maxLength', '500');
       expect(screen.getByPlaceholderText('Enter phone number')).toBeInTheDocument();
       expect(screen.getByTestId('map-picker')).toBeInTheDocument();
     });
