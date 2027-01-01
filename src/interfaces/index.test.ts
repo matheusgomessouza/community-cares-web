@@ -368,6 +368,7 @@ describe('LocationInputSchema messages', () => {
   it('gives only keys that have a text in pt-BR and in English', () => {
     const invalid = [
       {},
+      { coords: { latitude: '', longitude: ' ' } },
       { name: '', type: null, address: '', telephone: '', coords: { latitude: 'a', longitude: 'b' } },
       { name: 'n'.repeat(201), type: 'x', address: 'a'.repeat(501), telephone: '1', coords: { latitude: 91, longitude: 181 } },
     ];
@@ -379,7 +380,7 @@ describe('LocationInputSchema messages', () => {
     );
 
     expect([...keys].sort()).toEqual(
-      ['latitudeNumber', 'latitudeRange', 'longitudeNumber', 'longitudeRange', 'required', 'tooLong', 'type'],
+      ['coords', 'latitudeNumber', 'latitudeRange', 'longitudeNumber', 'longitudeRange', 'required', 'tooLong', 'type'],
     );
     for (const key of keys) {
       expect(en.Location.errors, key).toHaveProperty(key);
@@ -387,3 +388,26 @@ describe('LocationInputSchema messages', () => {
     }
   });
 });
+
+describe('LocationInputSchema coordinates', () => {
+  const base = { name: 'a', type: 'shelter', address: 'b', telephone: '1', image: null };
+
+  it('refuses empty coordinates instead of reading them as (0, 0)', () => {
+    const result = LocationInputSchema.safeParse({ ...base, coords: { latitude: '', longitude: '' } });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
+        ['coords.latitude', 'coords'],
+        ['coords.longitude', 'coords'],
+      ]);
+    }
+  });
+
+  it('keeps a real point at 0 and reads the text of a number', () => {
+    expect(LocationInputSchema.safeParse({ ...base, coords: { latitude: 0, longitude: 0 } }).success).toBe(true);
+    const result = LocationInputSchema.safeParse({ ...base, coords: { latitude: '-23.55', longitude: '-46.63' } });
+    expect(result.success && result.data.coords).toEqual({ latitude: -23.55, longitude: -46.63 });
+  });
+});
+

@@ -210,6 +210,7 @@ describe('Location Page', () => {
       expect(await screen.findByText('Use até 200 caracteres')).toBeInTheDocument();
       expect(screen.getAllByText('Campo obrigatório').length).toBeGreaterThan(0);
       expect(screen.getByText('Escolha o tipo de local')).toBeInTheDocument();
+      expect(screen.getByText('Marque o local no mapa')).toBeInTheDocument();
       expect(screen.queryByText('Required field')).not.toBeInTheDocument();
       expect(screen.queryByText('tooLong')).not.toBeInTheDocument();
       expect(screen.queryByText(/Location\.errors/)).not.toBeInTheDocument();
@@ -230,6 +231,22 @@ describe('Location Page', () => {
   });
 
   describe('Map integration', () => {
+    it('asks for a point on the map and clears the message after the choice', async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
+
+      renderWithIntl(<Location />, { locale: 'en' });
+
+      fireEvent.click(screen.getByRole('button', { name: /submit location/i }));
+      expect(await screen.findByText('Mark the location on the map')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('select-location'));
+
+      await waitFor(() => {
+        expect(screen.queryByText('Mark the location on the map')).not.toBeInTheDocument();
+      });
+      expect(screen.getAllByText('Required field').length).toBeGreaterThan(0);
+    });
+
     it('should update coordinates when location is selected on map', async () => {
       vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
 
