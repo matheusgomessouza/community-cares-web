@@ -76,10 +76,31 @@ export interface GoogleAccessTokenProps {
 export const LOCATION_NAME_MAX = 200;
 export const LOCATION_ADDRESS_MAX = 500;
 
+// The readonly inputs give "" before the user marks a point, and
+// z.coerce.number("") is 0. An empty value counts as no point, so the form
+// never sends (0, 0) by mistake.
+const coordinate = (invalidType: string, range: string, limit: number) =>
+  z.preprocess(
+    (value) =>
+      typeof value === "string"
+        ? value.trim() === ""
+          ? undefined
+          : Number(value)
+        : value,
+    z
+      .number({ required_error: "coords", invalid_type_error: invalidType })
+      .min(-limit, { message: range })
+      .max(limit, { message: range }),
+  );
+
 // Each message is a key of Location.errors in messages/*.json. The form shows
 // the text of the page locale. A field with no value (the phone input and the
 // map start as undefined) needs a required_error, or zod writes its own text.
-export const LocationInputSchema: ZodType<LocationInputProps> = z
+export const LocationInputSchema: ZodType<
+  LocationInputProps,
+  z.ZodTypeDef,
+  unknown
+> = z
   .object({
     name: z
       .string({ required_error: "required" })
@@ -104,20 +125,10 @@ export const LocationInputSchema: ZodType<LocationInputProps> = z
       .min(1, { message: "required" }),
     coords: z.object(
       {
-        latitude: z.coerce
-          .number({
-            invalid_type_error: "latitudeNumber",
-          })
-          .min(-90, { message: "latitudeRange" })
-          .max(90, { message: "latitudeRange" }),
-        longitude: z.coerce
-          .number({
-            invalid_type_error: "longitudeNumber",
-          })
-          .min(-180, { message: "longitudeRange" })
-          .max(180, { message: "longitudeRange" }),
+        latitude: coordinate("latitudeNumber", "latitudeRange", 90),
+        longitude: coordinate("longitudeNumber", "longitudeRange", 180),
       },
-      { required_error: "required" },
+      { required_error: "coords" },
     ),
     image: z.instanceof(File).optional().nullable(),
   })

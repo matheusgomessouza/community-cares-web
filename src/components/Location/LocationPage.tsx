@@ -72,6 +72,7 @@ export function LocationPage() {
     register,
     control,
     setValue,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm<interfaces.LocationInputProps>({
@@ -85,6 +86,9 @@ export function LocationPage() {
     setSelectedCoords({ lat, lng });
     setValue("coords.latitude", lat);
     setValue("coords.longitude", lng);
+    // setValue does not validate, so the error of a missing point stays on
+    // screen after the choice until the next submit.
+    clearErrors("coords");
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -385,12 +389,20 @@ export function LocationPage() {
                 />
               </label>
             </fieldset>
-            {errors.coords?.latitude && (
-              <p className={errorText}>{errorMessage(errors.coords.latitude?.message)}</p>
-            )}
-            {errors.coords?.longitude && (
-              <p className={errorText}>{errorMessage(errors.coords.longitude?.message)}</p>
-            )}
+            {/* With no point, both coordinates give the same message. */}
+            {Array.from(
+              new Set([
+                errors.coords?.message,
+                errors.coords?.latitude?.message,
+                errors.coords?.longitude?.message,
+              ]),
+            )
+              .filter((message): message is string => Boolean(message))
+              .map((message) => (
+                <p key={message} className={errorText}>
+                  {errorMessage(message)}
+                </p>
+              ))}
           </section>
 
           <section
