@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LocationInputSchema } from './index';
+import en from '../../messages/en.json';
+import ptBR from '../../messages/pt-BR.json';
 import type { LocationInputProps } from './index';
 
 describe('LocationInputSchema - Zod Validation', () => {
@@ -77,7 +79,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Required field');
+        expect(result.error.issues[0].message).toBe('required');
       }
     });
 
@@ -102,7 +104,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Please select a establishment type');
+        expect(result.error.issues[0].message).toBe('type');
       }
     });
 
@@ -112,7 +114,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Please select a establishment type');
+        expect(result.error.issues[0].message).toBe('type');
       }
     });
 
@@ -139,7 +141,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Required field');
+        expect(result.error.issues[0].message).toBe('required');
       }
     });
 
@@ -164,7 +166,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Required field');
+        expect(result.error.issues[0].message).toBe('required');
       }
     });
 
@@ -194,7 +196,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Latitude must be between -90 and 90');
+        expect(result.error.issues[0].message).toBe('latitudeRange');
       }
     });
 
@@ -207,7 +209,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Latitude must be between -90 and 90');
+        expect(result.error.issues[0].message).toBe('latitudeRange');
       }
     });
 
@@ -220,7 +222,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Longitude must be between -180 and 180');
+        expect(result.error.issues[0].message).toBe('longitudeRange');
       }
     });
 
@@ -233,7 +235,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Longitude must be between -180 and 180');
+        expect(result.error.issues[0].message).toBe('longitudeRange');
       }
     });
 
@@ -246,7 +248,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Latitude must be a number');
+        expect(result.error.issues[0].message).toBe('latitudeNumber');
       }
     });
 
@@ -259,7 +261,7 @@ describe('LocationInputSchema - Zod Validation', () => {
       
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('Longitude must be a number');
+        expect(result.error.issues[0].message).toBe('longitudeNumber');
       }
     });
 
@@ -354,10 +356,34 @@ describe('LocationInputSchema - Zod Validation', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues.map((issue) => issue.message)).toEqual([
-          'Use up to 200 characters',
-          'Use up to 500 characters',
+          'tooLong',
+          'tooLong',
         ]);
       }
     });
+  });
+});
+
+describe('LocationInputSchema messages', () => {
+  it('gives only keys that have a text in pt-BR and in English', () => {
+    const invalid = [
+      {},
+      { name: '', type: null, address: '', telephone: '', coords: { latitude: 'a', longitude: 'b' } },
+      { name: 'n'.repeat(201), type: 'x', address: 'a'.repeat(501), telephone: '1', coords: { latitude: 91, longitude: 181 } },
+    ];
+    const keys = new Set(
+      invalid.flatMap((data) => {
+        const result = LocationInputSchema.safeParse({ ...data, image: null });
+        return result.success ? [] : result.error.issues.map((issue) => issue.message);
+      }),
+    );
+
+    expect([...keys].sort()).toEqual(
+      ['latitudeNumber', 'latitudeRange', 'longitudeNumber', 'longitudeRange', 'required', 'tooLong', 'type'],
+    );
+    for (const key of keys) {
+      expect(en.Location.errors, key).toHaveProperty(key);
+      expect(ptBR.Location.errors, key).toHaveProperty(key);
+    }
   });
 });

@@ -76,41 +76,49 @@ export interface GoogleAccessTokenProps {
 export const LOCATION_NAME_MAX = 200;
 export const LOCATION_ADDRESS_MAX = 500;
 
+// Each message is a key of Location.errors in messages/*.json. The form shows
+// the text of the page locale. A field with no value (the phone input and the
+// map start as undefined) needs a required_error, or zod writes its own text.
 export const LocationInputSchema: ZodType<LocationInputProps> = z
   .object({
     name: z
-      .string()
-      .min(1, { message: "Required field" })
-      .max(LOCATION_NAME_MAX, { message: `Use up to ${LOCATION_NAME_MAX} characters` }),
+      .string({ required_error: "required" })
+      .min(1, { message: "required" })
+      .max(LOCATION_NAME_MAX, { message: "tooLong" }),
     // A radio group with no choice gives null, not "", so the type error
     // carries the same message as the empty value.
     type: z
       .string({
-        required_error: "Please select a establishment type",
-        invalid_type_error: "Please select a establishment type",
+        required_error: "type",
+        invalid_type_error: "type",
       })
       .min(6, {
-        message: "Please select a establishment type",
+        message: "type",
       }),
     address: z
-      .string()
-      .min(1, { message: "Required field" })
-      .max(LOCATION_ADDRESS_MAX, { message: `Use up to ${LOCATION_ADDRESS_MAX} characters` }),
-    telephone: z.string().min(1, { message: "Required field" }),
-    coords: z.object({
-      latitude: z.coerce
-        .number({
-          invalid_type_error: "Latitude must be a number",
-        })
-        .min(-90, { message: "Latitude must be between -90 and 90" })
-        .max(90, { message: "Latitude must be between -90 and 90" }),
-      longitude: z.coerce
-        .number({
-          invalid_type_error: "Longitude must be a number",
-        })
-        .min(-180, { message: "Longitude must be between -180 and 180" })
-        .max(180, { message: "Longitude must be between -180 and 180" }),
-    }),
+      .string({ required_error: "required" })
+      .min(1, { message: "required" })
+      .max(LOCATION_ADDRESS_MAX, { message: "tooLong" }),
+    telephone: z
+      .string({ required_error: "required" })
+      .min(1, { message: "required" }),
+    coords: z.object(
+      {
+        latitude: z.coerce
+          .number({
+            invalid_type_error: "latitudeNumber",
+          })
+          .min(-90, { message: "latitudeRange" })
+          .max(90, { message: "latitudeRange" }),
+        longitude: z.coerce
+          .number({
+            invalid_type_error: "longitudeNumber",
+          })
+          .min(-180, { message: "longitudeRange" })
+          .max(180, { message: "longitudeRange" }),
+      },
+      { required_error: "required" },
+    ),
     image: z.instanceof(File).optional().nullable(),
   })
   .required();

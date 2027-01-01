@@ -195,8 +195,24 @@ describe('Location Page', () => {
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        expect(screen.getByText('Please select a establishment type')).toBeInTheDocument();
+        expect(screen.getByText('Please select an establishment type')).toBeInTheDocument();
       });
+    });
+
+    it('shows the errors in Portuguese on the pt-BR page', async () => {
+      vi.mocked(api.get).mockResolvedValue({ data: { name: 'Test User' } });
+
+      renderWithIntl(<Location />);
+
+      fireEvent.change(screen.getByLabelText('Nome do local'), { target: { value: 'n'.repeat(201) } });
+      fireEvent.click(screen.getByRole('button', { name: /enviar local/i }));
+
+      expect(await screen.findByText('Use até 200 caracteres')).toBeInTheDocument();
+      expect(screen.getAllByText('Campo obrigatório').length).toBeGreaterThan(0);
+      expect(screen.getByText('Escolha o tipo de local')).toBeInTheDocument();
+      expect(screen.queryByText('Required field')).not.toBeInTheDocument();
+      expect(screen.queryByText('tooLong')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Location\.errors/)).not.toBeInTheDocument();
     });
 
     it('should accept valid establishment types', async () => {
