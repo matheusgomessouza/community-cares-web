@@ -269,6 +269,15 @@
       "latitude": "Lat",
       "longitude": "Lng"
     },
+    "errors": {
+      "required": "Campo obrigatório",
+      "tooLong": "Use até {max} caracteres",
+      "type": "Escolha o tipo de local",
+      "latitudeNumber": "A latitude precisa ser um número",
+      "latitudeRange": "A latitude precisa ficar entre -90 e 90",
+      "longitudeNumber": "A longitude precisa ser um número",
+      "longitudeRange": "A longitude precisa ficar entre -180 e 180"
+    },
     "photo": {
       "title": "Foto do local",
       "body": "Opcional. PNG, JPG ou WEBP até 10 MB. Mostre a fachada.",

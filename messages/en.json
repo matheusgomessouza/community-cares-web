@@ -269,6 +269,15 @@
       "latitude": "Lat",
       "longitude": "Lng"
     },
+    "errors": {
+      "required": "Required field",
+      "tooLong": "Use up to {max} characters",
+      "type": "Please select an establishment type",
+      "latitudeNumber": "Latitude must be a number",
+      "latitudeRange": "Latitude must be between -90 and 90",
+      "longitudeNumber": "Longitude must be a number",
+      "longitudeRange": "Longitude must be between -180 and 180"
+    },
     "photo": {
       "title": "Photo of the location",
       "body": "Optional. PNG, JPG or WEBP up to 10 MB. Show the front of the building.",

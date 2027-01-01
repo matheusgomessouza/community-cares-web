@@ -48,6 +48,9 @@ const card = "flex flex-col gap-5 rounded-lg border border-line bg-surface-raise
 
 export function LocationPage() {
   const t = useTranslations("Location");
+  const fieldError = useTranslations("Location.errors");
+  const errorMessage = (message: string | undefined, values?: { max: number }) =>
+    message && fieldError(message, values);
   const imageRef = useRef<HTMLImageElement>(null);
   const uploadedFileRef = useRef<File | null>(null);
   const uploadedUrlRef = useRef<string | null>(null);
@@ -257,7 +260,11 @@ export function LocationPage() {
               <p id="establishment-name-hint" className={hintClasses}>
                 {t("name.hint")}
               </p>
-              {errors.name && <p className={errorText}>{errors.name.message}</p>}
+              {errors.name && (
+                <p className={errorText}>
+                  {errorMessage(errors.name.message, { max: interfaces.LOCATION_NAME_MAX })}
+                </p>
+              )}
             </div>
 
             <fieldset className="flex flex-col gap-2">
@@ -281,7 +288,7 @@ export function LocationPage() {
                   </label>
                 ))}
               </div>
-              {errors.type && <p className={errorText}>{errors.type.message}</p>}
+              {errors.type && <p className={errorText}>{errorMessage(errors.type.message)}</p>}
             </fieldset>
           </section>
 
@@ -303,7 +310,11 @@ export function LocationPage() {
                 placeholder={t("address.placeholder")}
                 className={`${inputClasses} h-12 ${errors.address ? "border-status-danger" : ""}`}
               />
-              {errors.address && <p className={errorText}>{errors.address.message}</p>}
+              {errors.address && (
+                <p className={errorText}>
+                  {errorMessage(errors.address.message, { max: interfaces.LOCATION_ADDRESS_MAX })}
+                </p>
+              )}
             </div>
           </section>
 
@@ -330,7 +341,9 @@ export function LocationPage() {
               <p id="establishment-telephone-hint" className={hintClasses}>
                 {t("phone.hint")}
               </p>
-              {errors.telephone && <p className={errorText}>{errors.telephone.message}</p>}
+              {errors.telephone && (
+                <p className={errorText}>{errorMessage(errors.telephone.message)}</p>
+              )}
             </div>
           </section>
 
@@ -373,10 +386,10 @@ export function LocationPage() {
               </label>
             </fieldset>
             {errors.coords?.latitude && (
-              <p className={errorText}>{errors.coords.latitude?.message}</p>
+              <p className={errorText}>{errorMessage(errors.coords.latitude?.message)}</p>
             )}
             {errors.coords?.longitude && (
-              <p className={errorText}>{errors.coords.longitude?.message}</p>
+              <p className={errorText}>{errorMessage(errors.coords.longitude?.message)}</p>
             )}
           </section>
 

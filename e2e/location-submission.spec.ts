@@ -30,7 +30,7 @@ test.describe('Location Submission', () => {
       await page.getByRole('button', { name: /submit location/i }).click();
 
       await expect(page.getByText('Required field').first()).toBeVisible();
-      await expect(page.getByText('Please select a establishment type')).toBeVisible();
+      await expect(page.getByText('Please select an establishment type')).toBeVisible();
     });
   });
 
