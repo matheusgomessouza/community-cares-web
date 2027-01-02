@@ -120,7 +120,20 @@ Shared components are in `src/components/Site`.
 | `SubmitLocationLink` | Goes to `/location` with a session and to `/sign-in` without one. Use it for every "Enviar um local" action. |
 | `SignInOptions` | The 18+ checkbox row above the Google and GitHub buttons (ADR-002): "Confirmo que tenho 18 anos ou mais". The row is 44 px high at least, and the whole row is the label. The box starts unchecked on every visit. The provider buttons stay disabled until the box is checked. A disabled provider button uses `bg-surface-sunken`, `border-line` and `text-fg-disabled`. During the sign-in, the chosen button keeps its look and shows "Autenticando…". While a GitHub return is on the page (`?code=` or `?error=`), the Google button keeps the disabled look and the page loads no Google script. The GitHub button ends the return, and then the Google button follows the 18+ box again. |
 | `buttonClasses` | `primary` and `secondary`. Height 44 px (`md`) or 40 px (`sm`). Use `{ onAction: true }` on an `action` background so that the focus ring stays visible. |
-| `Logo` | Mark and wordmark. Sizes `sm`, `md` and `lg`. `inverse` for dark surfaces. Below 360 px, `sm` shows the mark only. |
+| `Logo` | The C13 mark in a `brand-500` tile, then the wordmark. Tile sizes: `sm` 28 px, `md` 32 px, `lg` 36 px. `inverse` for dark surfaces. Below 360 px, `sm` shows the mark only. |
+
+### Logo mark and icons
+
+- The C13 mark shows 2 hands that hold a bowl of food. The art is white. The
+  grains and the leaf are `brand-500`, so they read as holes in the art.
+- `src/components/Site/logo-mark-paths.ts` is a copy of the vector paths of
+  the mobile app. The admin has the same copy. Change the 3 files together.
+- The art is 60 % of the tile width, as in the app icon. The in-app logo of
+  the mobile app uses 46 %, but at 28 to 36 px the grains get lost. The owner
+  chose 60 % for the web on 2027-01-01.
+- `src/app/favicon.ico` holds the tile at 16, 32 and 48 px, with round
+  corners. `src/app/apple-icon.png` is the 180 px iPhone icon, square,
+  because iOS rounds the corners. The admin uses the same 2 files.
 
 ## Interaction and accessibility
 
